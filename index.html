@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>forshi — Dedicated to Shizuka 🎀</title>
+  <meta name="description" content="Không gian lưu giữ hành trình, thành tích, khoảnh khắc và lịch trình dành riêng cho Shizuka (Shi)." />
+
+  <!-- Thẻ hiển thị đẹp khi gửi link https://forshi.onrender.com -->
+  <meta property="og:title" content="forshi — All For Shizuka 🎀" />
+  <meta property="og:description" content="Thành tích, thư viện khoảnh khắc, lịch sự kiện và hoạt động TikTok Live của Shizuka (Shi)." />
+  <meta property="og:url" content="https://forshi.onrender.com" />
+  <meta property="og:type" content="website" />
+
+  <!-- Font chữ mềm mại, dễ thương, hỗ trợ tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- File CSS giao diện -->
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body>
+
+  <!-- Thanh điều hướng -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="bow-icon" aria-hidden="true">🎀</span>
+        <span class="brand-text">forshi</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#profile">Hồ sơ</a>
+        <a href="#achievements">Thành tích</a>
+        <a href="#gallery">Thư viện ảnh</a>
+        <a href="#events">Sự kiện</a>
+        <a href="#tiktok-live">TikTok Live</a>
+        <a href="#music">Âm nhạc</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Thanh báo khi chưa nối Supabase (tự ẩn khi đã điền key trong config.js) -->
+  <div id="demoBanner" class="demo-banner hidden">
+    🎀 <strong>forshi</strong> đang chạy ở chế độ dữ liệu mẫu. Hãy dán Supabase URL &amp; Key vào <code>assets/js/config.js</code> để tải dữ liệu thật của Shi.
+  </div>
+
+  <!-- HERO & HỒ SƠ SHI -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="cute-pill">✨ All For Shizuka ✨</div>
+        <h1>Chào mừng đến với <span class="highlight">forshi</span></h1>
+        <p class="hero-desc">
+          Góc nhỏ dành riêng cho <strong>Shizuka (Shi)</strong> — nơi lưu giữ trọn vẹn hành trình thi đấu, những danh hiệu đáng tự hào, khoảnh khắc rực rỡ và lịch trình hoạt động của Shi.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#achievements" class="btn btn-primary">🏆 Xem thành tích</a>
+          <a href="#events" class="btn btn-soft">📅 Lịch sự kiện</a>
+        </div>
+
+        <!-- Số liệu cố định tổng quan -->
+        <div id="profile" class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-num" id="statAchievements">0</span>
+            <span class="stat-label">Cột mốc &amp; Giải đấu</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" id="statPhotos">0</span>
+            <span class="stat-label">Khoảnh khắc lưu giữ</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" id="statEvents">0</span>
+            <span class="stat-label">Sự kiện đã &amp; sắp tới</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" id="statLives">0</span>
+            <span class="stat-label">Buổi TikTok Live</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung ảnh đại diện kiểu thẻ tai mèo + nơ hồng -->
+      <div class="hero-card">
+        <div class="kitty-ears" aria-hidden="true">
+          <span class="ear left"></span>
+          <span class="ear right"></span>
+          <span class="ear-bow">🎀</span>
+        </div>
+        <div class="avatar-frame">
+          <!-- Khi có link ảnh avatar trên Supabase Storage, thay vào thuộc tính src bên dưới -->
+          <img
+            id="heroAvatar"
+            src="https://placehold.co/500x560/ffd6e7/c2185b?text=Shizuka+(Shi)"
+            alt="Ảnh đại diện Shizuka"
+          />
+        </div>
+        <div class="hero-card-info">
+          <h2>Shizuka (Shi)</h2>
+          <p>Tuyển thủ Esports • Streamer</p>
+          <div class="tags">
+            <span>🎀 Tone Hồng</span>
+            <span>🎮 Pro Player</span>
+            <span>✨ Streamer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MỤC 1: HÀNH TRÌNH & THÀNH TÍCH -->
+  <section id="achievements" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Hall of Fame</span>
+        <h2>🏆 Hành Trình &amp; Thành Tích Của Shi</h2>
+        <p>Ghi dấu chặng đường thi đấu từ những ngày đầu cho đến hiện tại.</p>
+      </div>
+
+      <div id="achievementsList" class="timeline-list">
+        <!-- JS tự đổ danh sách thành tích vào đây -->
+      </div>
+    </div>
+  </section>
+
+  <!-- MỤC 2: THƯ VIỆN ẢNH PHÂN LOẠI -->
+  <section id="gallery" class="section section-tinted">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Memories</span>
+        <h2>📸 Thư Viện Khoảnh Khắc</h2>
+        <p>Chọn danh mục bên dưới để xem ảnh cá nhân, đồng đội, thành tích, MVP/FMVP và ảnh giải đấu.</p>
+      </div>
+
+      <div class="filter-bar" id="galleryFilters">
+        <button class="filter-btn active" data-category="all">Tất cả</button>
+        <button class="filter-btn" data-category="personal">🎀 Cá nhân</button>
+        <button class="filter-btn" data-category="teammates">👯‍♀️ Đồng đội</button>
+        <button class="filter-btn" data-category="achievements">🏆 Thành tích</button>
+        <button class="filter-btn" data-category="mvp">⭐ MVP / FMVP</button>
+        <button class="filter-btn" data-category="tournament">🎮 Giải đấu</button>
+      </div>
+
+      <div id="galleryGrid" class="gallery-grid">
+        <!-- JS tự đổ ảnh vào đây -->
+      </div>
+    </div>
+  </section>
+
+  <!-- MỤC 3: LỊCH SỰ KIỆN SÁNG ĐÈN + MAP + LƯỚT ẢNH SỰ KIỆN ĐÃ QUA -->
+  <section id="events" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Event Tracker</span>
+        <h2>📅 Lịch Sự Kiện</h2>
+        <p>Ngày có sự kiện sẽ <strong>sáng đèn hồng</strong>, ngày trống sẽ tối. Bấm vào ngày sáng đèn để xem chi tiết và bản đồ.</p>
+      </div>
+
+      <div class="tracker-layout">
+        <div class="calendar-panel">
+          <div class="calendar-header">
+            <button class="cal-nav-btn" id="eventPrevMonth" aria-label="Tháng trước">◀</button>
+            <h3 id="eventMonthLabel">Tháng 11, 2026</h3>
+            <button class="cal-nav-btn" id="eventNextMonth" aria-label="Tháng sau">▶</button>
+          </div>
+
+          <div class="calendar-weekdays">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          </div>
+
+          <div id="eventCalendarGrid" class="calendar-grid">
+            <!-- JS tự vẽ các ô ngày sáng/tối -->
+          </div>
+
+          <div class="calendar-legend">
+            <span><i class="dot lit"></i> Có sự kiện (Bấm để xem)</span>
+            <span><i class="dot dark"></i> Không có sự kiện</span>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="eventDetailPanel">
+          <div class="empty-detail">
+            <span class="empty-icon">🎀</span>
+            <p>Hãy bấm vào một ngày <strong>sáng đèn</strong> trên lịch để xem tên sự kiện, địa điểm và bản đồ nhé!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MỤC 4: TIKTOK LIVE & LỊCH SỬ LIVE SÁNG ĐÈN (KHÔNG ẢNH) -->
+  <section id="tiktok-live" class="section section-tinted">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-kicker">Live Corner</span>
+        <h2>🎥 TikTok Live Của Shi</h2>
+        <p>Theo dõi trạng thái lên sóng trực tiếp và nhật ký các buổi Live của Shizuka.</p>
+      </div>
+
+      <div class="live-status-card" id="liveStatusCard">
+        <div class="live-status-left">
+          <div class="live-badge" id="liveBadge">
+            <span class="pulse-dot"></span>
+            <span id="liveBadgeText">HIỆN ĐANG OFFLINE</span>
+          </div>
+          <h3 id="liveCardTitle">Shi hiện chưa lên sóng trực tiếp</h3>
+          <p id="liveCardNote">Bấm nút bên cạnh để ghé kênh TikTok và bật chuông thông báo nhé!</p>
+        </div>
+
+        <div class="live-status-right">
+          <a id="tiktokChannelBtn" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            Mở kênh TikTok của Shi ↗
+          </a>
+          <button id="toggleDemoLiveBtn" class="btn btn-ghost hidden" type="button">
+            Thử đổi trạng thái Live
+          </button>
+        </div>
+      </div>
+
+      <div class="tracker-layout live-tracker-wrap">
+        <div class="calendar-panel">
+          <div class="calendar-header">
+            <button class="cal-nav-btn" id="livePrevMonth" aria-label="Tháng trước">◀</button>
+            <h3 id="liveMonthLabel">Tháng 11, 2026</h3>
+            <button class="cal-nav-btn" id="liveNextMonth" aria-label="Tháng sau">▶</button>
+          </div>
+
+          <div class="calendar-weekdays">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          </div>
+
+          <div id="liveCalendarGrid" class="calendar-grid">
+            <!-- JS tự vẽ các ô ngày live sáng/tối -->
+          </div>
+
+          <div class="calendar-legend">
+            <span><i class="dot lit-live"></i> Ngày đã lên Live</span>
+            <span><i class="dot dark"></i> Không có Live</span>
+          </div>
+        </div>
+
+        <div class="detail-panel" id="liveDetailPanel">
+          <div class="empty-detail">
+            <span class="empty-icon">🎙️</span>
+            <p>Bấm vào một ngày <strong>sáng đèn</strong> để xem thông tin buổi Live của Shi hôm đó.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MỤC 5: ÂM NHẠC (COMING SOON) -->
+  <section id="music" class="section">
+    <div class="container">
+      <div class="music-coming-soon">
+        <div class="vinyl-disc" aria-hidden="true">
+          <div class="vinyl-center">🎀</div>
+        </div>
+        <div class="music-info">
+          <span class="cute-pill">🎵 Coming Soon</span>
+          <h2>Bài Hát Dành Riêng Cho Shi</h2>
+          <p>
+            Ca khúc đặc biệt tụi mình đang viết dành tặng riêng cho Shizuka hiện đang được hoàn thiện.
+            Khi hoàn tất bản thu, trình phát nhạc và lời bài hát sẽ chính thức mở khóa tại góc nhỏ này!
+          </p>
+          <div class="equalizer" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHÂN TRANG -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>forshi 🎀</strong> — Made with love exclusively for Shizuka.</p>
+      <p class="footer-sub">forshi.onrender.com • Mọi khoảnh khắc và kỷ niệm thuộc về hành trình của Shi.</p>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX XEM ẢNH PHÓNG TO -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button id="lightboxClose" class="lightbox-close" aria-label="Đóng">✕</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- Thư viện Supabase CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Code JS chia tách theo đúng thứ tự -->
+  <script src="./assets/js/config.js"></script>
+  <script src="./assets/js/api.js"></script>
+  <script src="./assets/js/main.js"></script>
+</body>
+</html>
