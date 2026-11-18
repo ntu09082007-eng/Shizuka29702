@@ -2,7 +2,7 @@
    LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO FORSHI
    ========================================================================= */
 
-const GALLERY_PAGE_SIZE = 6; // Giới hạn đúng 6 ảnh / 1 trang
+const GALLERY_PAGE_SIZE = 6; // Giới hạn 6 ảnh / 1 trang
 
 const state = {
   achievementFilter: "Tất cả",
@@ -180,7 +180,7 @@ function renderProfile() {
   }
 }
 
-// ==================== RENDER THÀNH TÍCH ====================
+// ==================== RENDER THÀNH TÍCH (GIỮ NGUYÊN TIMELINE DỌC) ====================
 function renderAchievements() {
   const filterBar = document.getElementById("achievement-filters");
   const timeline = document.getElementById("achievements-timeline");
@@ -252,8 +252,41 @@ function renderAchievements() {
   }
 }
 
-// ==================== RENDER THƯ VIỆN ẢNH (6 ẢNH/TRANG) & LIGHTBOX ====================
+// ==================== RENDER THƯ VIỆN ẢNH (KHÔNG TẠO KHUNG CHỜ GIẢ & KHÔNG BỊ NHẢY) ====================
 const GALLERY_CATEGORIES = ["Tất cả", "Cá nhân", "Đồng đội", "Thành tích", "MVP / FMVP", "Giải đấu"];
+
+// Lưu chiều cao lớn nhất của lưới 6 ảnh trên mỗi kích thước màn hình để không bị co giật
+let lockedGridMinHeight = 0;
+let lastViewportWidth = window.innerWidth;
+
+window.addEventListener("resize", () => {
+  if (Math.abs(window.innerWidth - lastViewportWidth) > 40) {
+    lastViewportWidth = window.innerWidth;
+    const grid = document.getElementById("gallery-grid");
+    if (grid) {
+      lockedGridMinHeight = 0;
+      grid.style.minHeight = "";
+    }
+  }
+});
+
+// Chuyển trang mượt và giữ khóa vị trí để không bao giờ bị nhảy đi chỗ khác
+function changeGalleryPage(newPage) {
+  const grid = document.getElementById("gallery-grid");
+
+  // Nếu đang ở trang có đủ 6 ảnh, ghi nhớ chiều cao chuẩn của 6 ảnh đó
+  if (grid && grid.children.length === GALLERY_PAGE_SIZE) {
+    lockedGridMinHeight = grid.offsetHeight;
+  }
+
+  state.galleryPage = newPage;
+  renderGallery();
+
+  // Áp dụng chiều cao đệm trong suốt (không vẽ khung giả, chỉ giữ khoảng trống sạch sẽ)
+  if (grid && lockedGridMinHeight > 0) {
+    grid.style.minHeight = `${lockedGridMinHeight}px`;
+  }
+}
 
 function renderGallery() {
   const filterBar = document.getElementById("gallery-filter-bar");
@@ -278,7 +311,8 @@ function renderGallery() {
     filterBar.querySelectorAll("button").forEach(btn => {
       btn.addEventListener("click", () => {
         state.galleryFilter = btn.dataset.galleryCat;
-        state.galleryPage = 1; // Về lại trang 1 khi chuyển danh mục
+        state.galleryPage = 1;
+        if (grid) grid.style.minHeight = "";
         renderGallery();
       });
     });
@@ -296,11 +330,14 @@ function renderGallery() {
   const pageItems = filtered.slice(startIndex, startIndex + GALLERY_PAGE_SIZE);
 
   if (grid) {
+    // Đảm bảo các thẻ xếp từ trên xuống, không bị kéo giãn chiều cao khi trang có ít hơn 6 ảnh
+    grid.classList.add("content-start", "items-start");
+
     grid.innerHTML = pageItems.map((item, idx) => {
       const globalIndex = startIndex + idx;
       return `
         <div data-gallery-idx="${globalIndex}"
-             class="group cursor-pointer rounded-[1.8rem] bg-white p-3 border border-pastelPink/50 shadow-pastel hover:shadow-pastelHover hover:-translate-y-1 transition-all duration-300 animate-fadeInUp">
+             class="group cursor-pointer rounded-[1.8rem] bg-white p-3 border border-pastelPink/50 shadow-pastel hover:shadow-pastelHover hover:-translate-y-1 transition-all duration-300 animate-fadeInUp flex flex-col justify-between">
           <div class="rounded-[1.35rem] overflow-hidden relative">
             ${buildArtworkHTML(item, "aspect-[16/11]")}
             <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-extrabold text-roseWarm shadow-sm">
@@ -317,13 +354,25 @@ function renderGallery() {
               </h3>
               <span class="text-[11px] font-bold text-cocoaLight shrink-0">${item.date}</span>
             </div>
-            <p class="text-xs text-cocoaLight line-clamp-2 leading-relaxed">
+            <p class="text-xs text-cocoaLight line-clamp-2 leading-relaxed min-h-[2.4rem]">
               ${item.caption}
             </p>
           </div>
         </div>
       `;
     }).join("");
+
+    // Nếu trang hiện tại có đủ 6 ảnh, cập nhật chiều cao chuẩn
+    if (pageItems.length === GALLERY_PAGE_SIZE) {
+      requestAnimationFrame(() => {
+        lockedGridMinHeight = grid.offsetHeight;
+        if (totalPages > 1) {
+          grid.style.minHeight = `${lockedGridMinHeight}px`;
+        }
+      });
+    } else if (totalPages <= 1) {
+      grid.style.minHeight = "";
+    }
 
     grid.querySelectorAll("[data-gallery-idx]").forEach(card => {
       card.addEventListener("click", () => {
@@ -333,7 +382,7 @@ function renderGallery() {
     });
   }
 
-  // Render cụm phân trang với 2 nút tròn mũi tên Trái / Phải + Số trang
+  // Render cụm nút phân trang cố định ở dưới
   if (paginationEl) {
     const isFirst = state.galleryPage <= 1;
     const isLast = state.galleryPage >= totalPages;
@@ -354,8 +403,7 @@ function renderGallery() {
     }).join("");
 
     paginationEl.innerHTML = `
-      <div class="inline-flex items-center gap-2.5 bg-white/90 px-4 py-2 rounded-full border border-pastelPink/60 shadow-sm">
-        <!-- Nút mũi tên lùi trang trước -->
+      <div class="inline-flex items-center gap-2.5 bg-white/95 px-4 py-2 rounded-full border border-pastelPink/60 shadow-sm">
         <button id="gallery-page-prev" type="button" aria-label="Trang trước" ${isFirst ? "disabled" : ""}
           class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
             isFirst
@@ -365,7 +413,6 @@ function renderGallery() {
           ←
         </button>
 
-        <!-- Dãy nút số trang & Nhãn Trang hiện tại -->
         <div class="flex items-center gap-1.5 px-1">
           ${pageNumbersHTML}
         </div>
@@ -374,7 +421,6 @@ function renderGallery() {
           Trang <strong class="text-roseWarm">${state.galleryPage}</strong> / ${totalPages}
         </span>
 
-        <!-- Nút mũi tên sang trang tiếp theo -->
         <button id="gallery-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
           class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
             isLast
@@ -388,22 +434,22 @@ function renderGallery() {
 
     document.getElementById("gallery-page-prev")?.addEventListener("click", () => {
       if (state.galleryPage > 1) {
-        state.galleryPage--;
-        renderGallery();
+        changeGalleryPage(state.galleryPage - 1);
       }
     });
 
     document.getElementById("gallery-page-next")?.addEventListener("click", () => {
       if (state.galleryPage < totalPages) {
-        state.galleryPage++;
-        renderGallery();
+        changeGalleryPage(state.galleryPage + 1);
       }
     });
 
     paginationEl.querySelectorAll("[data-gallery-page]").forEach(btn => {
       btn.addEventListener("click", () => {
-        state.galleryPage = Number(btn.dataset.galleryPage);
-        renderGallery();
+        const targetPage = Number(btn.dataset.galleryPage);
+        if (targetPage !== state.galleryPage) {
+          changeGalleryPage(targetPage);
+        }
       });
     });
   }
