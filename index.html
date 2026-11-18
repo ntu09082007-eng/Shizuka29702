@@ -113,7 +113,7 @@
           <a href="#thu-vien" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors">Thư viện ảnh</a>
           <a href="#su-kien" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors">Sự kiện</a>
           <a href="#tiktok-live" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors flex items-center gap-1.5">
-            <span id="nav-live-dot" class="w-2 h-2 rounded-full bg-roseWarm animate-ping"></span>
+            <span class="w-2 h-2 rounded-full bg-roseWarm animate-ping"></span>
             TikTok Live
           </a>
           <a href="#am-nhac" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors">Âm nhạc</a>
@@ -255,7 +255,7 @@
             Lịch Sự Kiện của Shi
           </h2>
           <p class="text-sm text-cocoaLight max-w-xl">
-            Ngày có sự kiện sẽ <span class="font-bold text-roseWarm">sáng đèn hồng rực rỡ</span>, ngày trống giữ nền tối. Hãy bấm thử vào các ngày sáng đèn để xem bản đồ &amp; khung lướt ảnh nhé!
+            Ngày có sự kiện sẽ <span class="font-bold text-roseWarm">sáng đèn hồng rực rỡ</span>, ngày trống giữ nền tối. Hãy bấm vào các ngày sáng đèn để xem địa điểm trên bản đồ &amp; khung lướt ảnh sự kiện nhé!
           </p>
         </div>
 
@@ -309,7 +309,7 @@
       </div>
     </section>
 
-    <!-- ==================== 5. TIKTOK LIVE & LỊCH SỬ LIVE ==================== -->
+    <!-- ==================== 5. TIKTOK LIVE & LỊCH SỬ LIVE (KHUNG CỐ ĐỊNH) ==================== -->
     <section id="tiktok-live" class="scroll-mt-24 space-y-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div class="space-y-2">
@@ -317,19 +317,17 @@
             <span>🎥</span> Góc Streamer
           </div>
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-cocoa">
-            TikTok Live của Shizuka
+            Phòng Live TikTok của Shizuka
           </h2>
           <p class="text-sm text-cocoaLight max-w-xl">
-            Theo dõi trạng thái phát sóng trực tiếp của Shi và xem lại lịch sử những ngày lên sóng sáng đèn.
+            Bấm vào nút Phòng Live bên dưới để vào thẳng phiên phát sóng trực tiếp của Shi trên TikTok, hoặc theo dõi nhật ký những ngày lên sóng sáng đèn.
           </p>
         </div>
 
-        <div class="inline-flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-pastelPink/60 shadow-sm self-start md:self-auto">
-          <span class="text-xs font-bold text-cocoaLight">Chế độ xem thử:</span>
-          <button id="live-demo-toggle" type="button" class="relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all bg-roseWarm text-white shadow-sm hover:bg-roseDeep">
-            <span id="live-toggle-dot" class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-            <span id="live-toggle-label">Đang Live</span>
-          </button>
+        <!-- Nhãn cố định thanh lịch thay cho nút công tắc xem thử -->
+        <div class="inline-flex items-center gap-2 bg-white px-4 py-2.5 rounded-2xl border border-pastelPink/60 shadow-sm self-start md:self-auto text-xs font-bold text-roseWarm">
+          <span class="w-2.5 h-2.5 rounded-full bg-roseWarm animate-ping"></span>
+          <span>Kết nối trực tiếp phòng Live TikTok</span>
         </div>
       </div>
 
