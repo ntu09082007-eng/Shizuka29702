@@ -246,11 +246,11 @@ let EVENTS_DATA = {
 
 // 5. Thông tin kênh TikTok cố định của Shizuka
 let TIKTOK_PROFILE_DATA = {
-  handle: "@shizuka.official",
-  displayName: "Shizuka (Shi) 🎀",
-  tiktokUrl: "https://www.tiktok.com/",
-  followers: "128.5K",
-  likes: "2.4M",
+  handle: "@shizukamoctinh",
+  displayName: "Shizuka",
+  tiktokUrl: "https://www.tiktok.com/@shizukamoctinh",
+  followers: "360K",
+  likes: "9M",
   usualSchedule: "20:00 - 23:00 (Thứ 3, 5, 7 & CN)",
   liveTitleDemo: "Leo rank buổi tối & tâm sự cùng mọi người nè 🎀✨",
   liveViewersDemo: "1.842 đang xem",
