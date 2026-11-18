@@ -1,301 +1,470 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>forshi — Dedicated to Shizuka 🎀</title>
+  <title>forshi — Không gian dành riêng cho Shizuka (Shi) 🎀</title>
   <meta name="description" content="Không gian lưu giữ hành trình, thành tích, khoảnh khắc và lịch trình dành riêng cho Shizuka (Shi)." />
 
-  <!-- Thẻ hiển thị đẹp khi gửi link https://forshi.onrender.com -->
-  <meta property="og:title" content="forshi — All For Shizuka 🎀" />
-  <meta property="og:description" content="Thành tích, thư viện khoảnh khắc, lịch sự kiện và hoạt động TikTok Live của Shizuka (Shi)." />
+  <!-- Hiển thị đẹp khi chia sẻ link https://forshi.onrender.com -->
+  <meta property="og:title" content="forshi — Không gian dành riêng cho Shizuka (Shi) 🎀" />
+  <meta property="og:description" content="Lưu giữ mọi thành tích, bức ảnh đẹp, lịch sự kiện và khoảnh khắc lên sóng đáng nhớ của Shi." />
   <meta property="og:url" content="https://forshi.onrender.com" />
   <meta property="og:type" content="website" />
 
-  <!-- Font chữ mềm mại, dễ thương, hỗ trợ tiếng Việt -->
+  <!-- Google Fonts: Quicksand & Nunito -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- File CSS giao diện -->
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Cấu hình bảng màu hồng pastel dịu mắt & animation cho Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: '#FFF5F8',       // Nền sữa dâu dịu mắt
+            blushSoft: '#FFEBF2',   // Hồng kem nhạt
+            pastelPink: '#FFB8D0',  // Hồng pastel chủ đạo
+            roseWarm: '#E57399',    // Hồng ấm nhấn nhá
+            roseDeep: '#C9547C',    // Hồng đậm cho hover
+            cocoa: '#4E3840',       // Chữ nâu mận dễ đọc
+            cocoaLight: '#7D616B',  // Chữ phụ dịu nhẹ
+            berryDark: '#1F181D',   // Nền tối lịch sự kiện (tạo tương phản sáng đèn)
+            berryCell: '#2C2229',   // Ô ngày không có sự kiện (tối)
+            fairyPink: '#FF94B8',   // Đèn hồng sáng dịu cho ngày có sự kiện
+            fairyLight: '#FFB8D2',  // Viền sáng đèn
+          },
+          fontFamily: {
+            display: ['Quicksand', 'sans-serif'],
+            body: ['Nunito', 'sans-serif'],
+          },
+          boxShadow: {
+            pastel: '0 10px 30px -8px rgba(229, 115, 153, 0.16)',
+            pastelHover: '0 16px 36px -10px rgba(229, 115, 153, 0.28)',
+            fairyGlow: '0 0 18px rgba(255, 148, 184, 0.72), inset 0 0 10px rgba(255, 255, 255, 0.5)',
+            fairyGlowActive: '0 0 24px rgba(255, 148, 184, 0.95), 0 0 0 2px #FFF5F8',
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            spinSlow: {
+              '0%': { transform: 'rotate(0deg)' },
+              '100%': { transform: 'rotate(360deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+              '50%': { opacity: '0.75', transform: 'scale(1.04)' },
+            },
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          },
+          animation: {
+            floatSlow: 'floatSlow 3.8s ease-in-out infinite',
+            spinSlow: 'spinSlow 14s linear infinite',
+            pulseGlow: 'pulseGlow 2.4s ease-in-out infinite',
+            fadeInUp: 'fadeInUp 0.35s ease-out forwards',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- File CSS riêng -->
   <link rel="stylesheet" href="./assets/css/style.css" />
 </head>
-<body>
 
-  <!-- Thanh điều hướng -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#top" class="brand">
-        <span class="bow-icon" aria-hidden="true">🎀</span>
-        <span class="brand-text">forshi</span>
-      </a>
+<body class="bg-blush text-cocoa antialiased selection:bg-pastelPink selection:text-cocoa">
 
-      <button class="nav-toggle" id="navToggle" aria-label="Mở menu">☰</button>
+  <!-- ==================== THANH ĐIỀU HƯỚNG (STICKY NAVBAR) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-pastelPink/40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-18">
 
-      <nav class="nav-links" id="navLinks">
-        <a href="#profile">Hồ sơ</a>
-        <a href="#achievements">Thành tích</a>
-        <a href="#gallery">Thư viện ảnh</a>
-        <a href="#events">Sự kiện</a>
-        <a href="#tiktok-live">TikTok Live</a>
-        <a href="#music">Âm nhạc</a>
-      </nav>
+        <!-- Logo thương hiệu forshi + nơ Hello Kitty tối giản -->
+        <a href="#ho-so" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blushSoft to-pastelPink/70 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <svg class="w-7 h-7" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M27 22C21 12 10 8 6 15C2 22 6 33 13 34C20 35 25 28 27 22Z" fill="#E57399" stroke="#C9547C" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M37 22C43 12 54 8 58 15C62 22 58 33 51 34C44 35 39 28 37 22Z" fill="#E57399" stroke="#C9547C" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="17" cy="22" r="3.2" fill="#FFB8D0"/>
+              <circle cx="47" cy="22" r="3.2" fill="#FFB8D0"/>
+              <circle cx="32" cy="22" r="7.5" fill="#FF94B8" stroke="#C9547C" stroke-width="2.5"/>
+              <circle cx="30" cy="20" r="2" fill="#FFFFFF" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="font-display font-bold text-xl tracking-tight text-cocoa group-hover:text-roseWarm transition-colors">forshi</span>
+            <span class="text-[11px] font-semibold text-cocoaLight tracking-wide">only for shizuka</span>
+          </div>
+        </a>
+
+        <!-- Menu Desktop -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <a href="#ho-so" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors">Hồ sơ</a>
+          <a href="#thanh-tich" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors">Thành tích</a>
+          <a href="#thu-vien" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors">Thư viện ảnh</a>
+          <a href="#su-kien" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors">Sự kiện</a>
+          <a href="#tiktok-live" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors flex items-center gap-1.5">
+            <span id="nav-live-dot" class="w-2 h-2 rounded-full bg-roseWarm animate-ping"></span>
+            TikTok Live
+          </a>
+          <a href="#am-nhac" class="px-3.5 py-2 rounded-full text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm transition-colors">Âm nhạc</a>
+        </nav>
+
+        <!-- Nút mở menu trên Mobile -->
+        <button id="mobile-menu-btn" type="button" aria-label="Mở menu" class="md:hidden p-2.5 rounded-2xl bg-blushSoft text-roseWarm hover:bg-pastelPink/40 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu thả xuống trên Mobile -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white/95 border-t border-pastelPink/30 px-4 pt-2 pb-4 space-y-1 shadow-pastel">
+      <a href="#ho-so" class="mobile-nav-link block px-4 py-2.5 rounded-2xl text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm">🎀 Hồ sơ Shizuka</a>
+      <a href="#thanh-tich" class="mobile-nav-link block px-4 py-2.5 rounded-2xl text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm">🏆 Thành tích thi đấu</a>
+      <a href="#thu-vien" class="mobile-nav-link block px-4 py-2.5 rounded-2xl text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm">📸 Thư viện ảnh</a>
+      <a href="#su-kien" class="mobile-nav-link block px-4 py-2.5 rounded-2xl text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm">✨ Lịch sự kiện</a>
+      <a href="#tiktok-live" class="mobile-nav-link block px-4 py-2.5 rounded-2xl text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm">🎥 TikTok Live &amp; Lịch sử</a>
+      <a href="#am-nhac" class="mobile-nav-link block px-4 py-2.5 rounded-2xl text-sm font-bold text-cocoa hover:bg-blushSoft hover:text-roseWarm">🎵 Góc âm nhạc</a>
     </div>
   </header>
 
-  <!-- Thanh báo khi chưa nối Supabase (tự ẩn khi đã điền key trong config.js) -->
-  <div id="demoBanner" class="demo-banner hidden">
-    🎀 <strong>forshi</strong> đang chạy ở chế độ dữ liệu mẫu. Hãy dán Supabase URL &amp; Key vào <code>assets/js/config.js</code> để tải dữ liệu thật của Shi.
-  </div>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-16 sm:space-y-24">
 
-  <!-- HERO & HỒ SƠ SHI -->
-  <section id="top" class="hero">
-    <div class="container hero-grid">
-      <div class="hero-content">
-        <div class="cute-pill">✨ All For Shizuka ✨</div>
-        <h1>Chào mừng đến với <span class="highlight">forshi</span></h1>
-        <p class="hero-desc">
-          Góc nhỏ dành riêng cho <strong>Shizuka (Shi)</strong> — nơi lưu giữ trọn vẹn hành trình thi đấu, những danh hiệu đáng tự hào, khoảnh khắc rực rỡ và lịch trình hoạt động của Shi.
+    <!-- ==================== 1. HERO & HỒ SƠ (PROFILE) ==================== -->
+    <section id="ho-so" class="scroll-mt-24">
+      <div class="relative overflow-hidden rounded-[2rem] bg-white border border-pastelPink/50 shadow-pastel p-6 sm:p-10 lg:p-12 bg-kitty-dots">
+        <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-pastelPink/25 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-20 -left-12 w-56 h-56 rounded-full bg-blushSoft blur-2xl"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Khung Avatar dễ thương của Shi -->
+          <div class="lg:col-span-4 flex flex-col items-center">
+            <div class="relative animate-floatSlow">
+              <div class="w-48 h-48 sm:w-56 sm:h-56 rounded-[2.2rem] p-2 bg-gradient-to-tr from-pastelPink via-blushSoft to-roseWarm/60 shadow-pastelHover">
+                <div id="hero-avatar-box" class="w-full h-full rounded-[1.8rem] bg-gradient-to-b from-blush to-blushSoft flex flex-col items-center justify-center relative overflow-hidden border-2 border-white">
+                  <svg class="w-32 h-32" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M26 52L22 22L48 36" fill="#FFFFFF" stroke="#E57399" stroke-width="3.2" stroke-linejoin="round"/>
+                    <path d="M94 52L98 22L72 36" fill="#FFFFFF" stroke="#E57399" stroke-width="3.2" stroke-linejoin="round"/>
+                    <path d="M29 44L27 29L41 37" fill="#FFEBF2"/>
+                    <path d="M91 44L93 29L79 37" fill="#FFEBF2"/>
+                    <ellipse cx="60" cy="67" rx="39" ry="32" fill="#FFFFFF" stroke="#E57399" stroke-width="3.2"/>
+                    <ellipse cx="36" cy="72" rx="6.5" ry="4" fill="#FFB8D0" opacity="0.75"/>
+                    <ellipse cx="84" cy="72" rx="6.5" ry="4" fill="#FFB8D0" opacity="0.75"/>
+                    <circle cx="44" cy="64" r="3.6" fill="#4E3840"/>
+                    <circle cx="76" cy="64" r="3.6" fill="#4E3840"/>
+                    <ellipse cx="60" cy="70" rx="4.2" ry="3" fill="#FFD166" stroke="#E57399" stroke-width="1.5"/>
+                    <path d="M16 64L27 66M15 73L27 72M93 66L104 64M93 72L105 73" stroke="#E57399" stroke-width="2.4" stroke-linecap="round"/>
+                    <g transform="translate(64, 24) rotate(14)">
+                      <path d="M13 11C9 5 2 3 0 8C-2 13 1 19 6 19C10 19 12 15 13 11Z" fill="#E57399" stroke="#C9547C" stroke-width="2"/>
+                      <path d="M19 11C23 5 30 3 32 8C34 13 31 19 26 19C22 19 20 15 19 11Z" fill="#E57399" stroke="#C9547C" stroke-width="2"/>
+                      <circle cx="16" cy="11" r="4.5" fill="#FF94B8" stroke="#C9547C" stroke-width="2"/>
+                    </g>
+                  </svg>
+                  <span class="text-xs font-bold text-roseWarm bg-white/90 px-3 py-1 rounded-full shadow-sm -mt-2">Shizuka · Shi</span>
+                </div>
+              </div>
+              <div class="absolute -bottom-3 -right-2 bg-white border border-pastelPink px-3.5 py-1.5 rounded-full shadow-pastel flex items-center gap-1.5">
+                <span class="text-sm">🎀</span>
+                <span class="text-xs font-extrabold text-roseWarm">forshi archive</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thông tin giới thiệu & Highlights -->
+          <div class="lg:col-span-8 text-center lg:text-left space-y-5">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blushSoft border border-pastelPink/60 text-roseWarm text-xs sm:text-sm font-bold">
+              <span>🌸</span>
+              <span>Không gian lưu giữ hành trình dành riêng cho Shizuka (Shi)</span>
+            </div>
+
+            <div class="space-y-2">
+              <h1 id="profile-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-cocoa leading-tight">
+                forshi — Thế giới nhỏ của <span class="text-roseWarm">Shizuka</span>
+              </h1>
+              <p id="profile-bio" class="text-sm sm:text-base text-cocoaLight leading-relaxed max-w-2xl mx-auto lg:mx-0"></p>
+            </div>
+
+            <div id="profile-tags" class="flex flex-wrap items-center justify-center lg:justify-start gap-2"></div>
+
+            <div id="profile-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. THÀNH TÍCH (ACHIEVEMENTS TIMELINE) ==================== -->
+    <section id="thanh-tich" class="scroll-mt-24 space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-roseWarm bg-white px-3.5 py-1.5 rounded-full border border-pastelPink/50 shadow-sm">
+            <span>🏆</span> Hành trình thi đấu
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-cocoa">
+            Thành tích của Shi từ ngày đầu đến nay
+          </h2>
+          <p class="text-sm text-cocoaLight">
+            Những cột mốc giải đấu, thứ hạng cùng đồng đội và danh hiệu cá nhân đáng tự hào.
+          </p>
+        </div>
+        <div id="achievement-filters" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="relative pl-6 sm:pl-8 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-3 before:bottom-3 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-pastelPink before:via-roseWarm/60 before:to-pastelPink/30">
+        <div id="achievements-timeline" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. THƯ VIỆN ẢNH (PHOTO GALLERY) ==================== -->
+    <section id="thu-vien" class="scroll-mt-24 space-y-7">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-roseWarm bg-white px-3.5 py-1.5 rounded-full border border-pastelPink/50 shadow-sm">
+          <span>📸</span> Góc kỷ niệm
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-cocoa">
+          Thư viện ảnh của Shizuka
+        </h2>
+        <p class="text-sm text-cocoaLight">
+          Lưu giữ từng khoảnh khắc đáng nhớ từ đời thường, đồng đội cho đến ánh đèn sân khấu giải đấu. Bấm vào ảnh để xem rõ hơn nhé!
         </p>
-
-        <div class="hero-actions">
-          <a href="#achievements" class="btn btn-primary">🏆 Xem thành tích</a>
-          <a href="#events" class="btn btn-soft">📅 Lịch sự kiện</a>
-        </div>
-
-        <!-- Số liệu cố định tổng quan -->
-        <div id="profile" class="stats-grid">
-          <div class="stat-card">
-            <span class="stat-num" id="statAchievements">0</span>
-            <span class="stat-label">Cột mốc &amp; Giải đấu</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-num" id="statPhotos">0</span>
-            <span class="stat-label">Khoảnh khắc lưu giữ</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-num" id="statEvents">0</span>
-            <span class="stat-label">Sự kiện đã &amp; sắp tới</span>
-          </div>
-          <div class="stat-card">
-            <span class="stat-num" id="statLives">0</span>
-            <span class="stat-label">Buổi TikTok Live</span>
-          </div>
-        </div>
       </div>
 
-      <!-- Khung ảnh đại diện kiểu thẻ tai mèo + nơ hồng -->
-      <div class="hero-card">
-        <div class="kitty-ears" aria-hidden="true">
-          <span class="ear left"></span>
-          <span class="ear right"></span>
-          <span class="ear-bow">🎀</span>
+      <div id="gallery-filter-bar" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5"></div>
+
+      <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"></div>
+    </section>
+
+    <!-- ==================== 4. LỊCH SỰ KIỆN SÁNG ĐÈN (EVENTS CALENDAR) ==================== -->
+    <section id="su-kien" class="scroll-mt-24 space-y-7">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-roseWarm bg-white px-3.5 py-1.5 rounded-full border border-pastelPink/50 shadow-sm">
+            <span>✨</span> Lịch trình &amp; Địa điểm
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-cocoa">
+            Lịch Sự Kiện của Shi
+          </h2>
+          <p class="text-sm text-cocoaLight max-w-xl">
+            Ngày có sự kiện sẽ <span class="font-bold text-roseWarm">sáng đèn hồng rực rỡ</span>, ngày trống giữ nền tối. Hãy bấm thử vào các ngày sáng đèn để xem bản đồ &amp; khung lướt ảnh nhé!
+          </p>
         </div>
-        <div class="avatar-frame">
-          <!-- Khi có link ảnh avatar trên Supabase Storage, thay vào thuộc tính src bên dưới -->
-          <img
-            id="heroAvatar"
-            src="https://placehold.co/500x560/ffd6e7/c2185b?text=Shizuka+(Shi)"
-            alt="Ảnh đại diện Shizuka"
-          />
-        </div>
-        <div class="hero-card-info">
-          <h2>Shizuka (Shi)</h2>
-          <p>Tuyển thủ Esports • Streamer</p>
-          <div class="tags">
-            <span>🎀 Tone Hồng</span>
-            <span>🎮 Pro Player</span>
-            <span>✨ Streamer</span>
+
+        <div class="flex flex-wrap items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-pastelPink/50 shadow-sm text-xs font-bold">
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-fairyPink shadow-fairyGlow inline-block"></span>
+            <span class="text-cocoa">Có sự kiện (Sáng đèn)</span>
+          </div>
+          <div class="w-px h-4 bg-pastelPink/60"></div>
+          <div class="flex items-center gap-2">
+            <span class="w-3.5 h-3.5 rounded-full bg-berryCell border border-white/10 inline-block"></span>
+            <span class="text-cocoaLight">Không có sự kiện</span>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- MỤC 1: HÀNH TRÌNH & THÀNH TÍCH -->
-  <section id="achievements" class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">Hall of Fame</span>
-        <h2>🏆 Hành Trình &amp; Thành Tích Của Shi</h2>
-        <p>Ghi dấu chặng đường thi đấu từ những ngày đầu cho đến hiện tại.</p>
-      </div>
-
-      <div id="achievementsList" class="timeline-list">
-        <!-- JS tự đổ danh sách thành tích vào đây -->
-      </div>
-    </div>
-  </section>
-
-  <!-- MỤC 2: THƯ VIỆN ẢNH PHÂN LOẠI -->
-  <section id="gallery" class="section section-tinted">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">Memories</span>
-        <h2>📸 Thư Viện Khoảnh Khắc</h2>
-        <p>Chọn danh mục bên dưới để xem ảnh cá nhân, đồng đội, thành tích, MVP/FMVP và ảnh giải đấu.</p>
-      </div>
-
-      <div class="filter-bar" id="galleryFilters">
-        <button class="filter-btn active" data-category="all">Tất cả</button>
-        <button class="filter-btn" data-category="personal">🎀 Cá nhân</button>
-        <button class="filter-btn" data-category="teammates">👯‍♀️ Đồng đội</button>
-        <button class="filter-btn" data-category="achievements">🏆 Thành tích</button>
-        <button class="filter-btn" data-category="mvp">⭐ MVP / FMVP</button>
-        <button class="filter-btn" data-category="tournament">🎮 Giải đấu</button>
-      </div>
-
-      <div id="galleryGrid" class="gallery-grid">
-        <!-- JS tự đổ ảnh vào đây -->
-      </div>
-    </div>
-  </section>
-
-  <!-- MỤC 3: LỊCH SỰ KIỆN SÁNG ĐÈN + MAP + LƯỚT ẢNH SỰ KIỆN ĐÃ QUA -->
-  <section id="events" class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">Event Tracker</span>
-        <h2>📅 Lịch Sự Kiện</h2>
-        <p>Ngày có sự kiện sẽ <strong>sáng đèn hồng</strong>, ngày trống sẽ tối. Bấm vào ngày sáng đèn để xem chi tiết và bản đồ.</p>
-      </div>
-
-      <div class="tracker-layout">
-        <div class="calendar-panel">
-          <div class="calendar-header">
-            <button class="cal-nav-btn" id="eventPrevMonth" aria-label="Tháng trước">◀</button>
-            <h3 id="eventMonthLabel">Tháng 11, 2026</h3>
-            <button class="cal-nav-btn" id="eventNextMonth" aria-label="Tháng sau">▶</button>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 rounded-[2rem] bg-berryDark text-white p-5 sm:p-6 shadow-xl border border-roseWarm/25">
+          <div class="flex items-center justify-between mb-5">
+            <button id="event-prev-month" type="button" aria-label="Tháng trước" class="w-10 h-10 rounded-2xl bg-berryCell hover:bg-roseWarm/30 text-pastelPink flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="text-center">
+              <h3 id="event-calendar-title" class="font-display text-lg sm:text-xl font-bold text-white tracking-wide">
+                Tháng 11, 2026
+              </h3>
+              <p class="text-[11px] text-pastelPink/75 font-semibold">Bấm vào ngày sáng đèn để xem chi tiết</p>
+            </div>
+            <button id="event-next-month" type="button" aria-label="Tháng sau" class="w-10 h-10 rounded-2xl bg-berryCell hover:bg-roseWarm/30 text-pastelPink flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
           </div>
 
-          <div class="calendar-weekdays">
-            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-pastelPink/60 mb-2">
+            <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
           </div>
 
-          <div id="eventCalendarGrid" class="calendar-grid">
-            <!-- JS tự vẽ các ô ngày sáng/tối -->
-          </div>
+          <div id="event-calendar-grid" class="grid grid-cols-7 gap-2"></div>
 
-          <div class="calendar-legend">
-            <span><i class="dot lit"></i> Có sự kiện (Bấm để xem)</span>
-            <span><i class="dot dark"></i> Không có sự kiện</span>
+          <div class="mt-5 pt-4 border-t border-white/10">
+            <p class="text-xs font-bold text-pastelPink/80 mb-2.5 flex items-center gap-1.5">
+              <span>🎀</span> Chọn nhanh sự kiện trong tháng:
+            </p>
+            <div id="event-quick-pills" class="flex flex-wrap gap-2"></div>
           </div>
         </div>
 
-        <div class="detail-panel" id="eventDetailPanel">
-          <div class="empty-detail">
-            <span class="empty-icon">🎀</span>
-            <p>Hãy bấm vào một ngày <strong>sáng đèn</strong> trên lịch để xem tên sự kiện, địa điểm và bản đồ nhé!</p>
-          </div>
+        <div class="lg:col-span-7 rounded-[2rem] bg-white border border-pastelPink/50 shadow-pastel p-5 sm:p-7">
+          <div id="event-detail-panel" class="space-y-5"></div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- MỤC 4: TIKTOK LIVE & LỊCH SỬ LIVE SÁNG ĐÈN (KHÔNG ẢNH) -->
-  <section id="tiktok-live" class="section section-tinted">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-kicker">Live Corner</span>
-        <h2>🎥 TikTok Live Của Shi</h2>
-        <p>Theo dõi trạng thái lên sóng trực tiếp và nhật ký các buổi Live của Shizuka.</p>
-      </div>
-
-      <div class="live-status-card" id="liveStatusCard">
-        <div class="live-status-left">
-          <div class="live-badge" id="liveBadge">
-            <span class="pulse-dot"></span>
-            <span id="liveBadgeText">HIỆN ĐANG OFFLINE</span>
+    <!-- ==================== 5. TIKTOK LIVE & LỊCH SỬ LIVE ==================== -->
+    <section id="tiktok-live" class="scroll-mt-24 space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-roseWarm bg-white px-3.5 py-1.5 rounded-full border border-pastelPink/50 shadow-sm">
+            <span>🎥</span> Góc Streamer
           </div>
-          <h3 id="liveCardTitle">Shi hiện chưa lên sóng trực tiếp</h3>
-          <p id="liveCardNote">Bấm nút bên cạnh để ghé kênh TikTok và bật chuông thông báo nhé!</p>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-cocoa">
+            TikTok Live của Shizuka
+          </h2>
+          <p class="text-sm text-cocoaLight max-w-xl">
+            Theo dõi trạng thái phát sóng trực tiếp của Shi và xem lại lịch sử những ngày lên sóng sáng đèn.
+          </p>
         </div>
 
-        <div class="live-status-right">
-          <a id="tiktokChannelBtn" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-            Mở kênh TikTok của Shi ↗
-          </a>
-          <button id="toggleDemoLiveBtn" class="btn btn-ghost hidden" type="button">
-            Thử đổi trạng thái Live
+        <div class="inline-flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-pastelPink/60 shadow-sm self-start md:self-auto">
+          <span class="text-xs font-bold text-cocoaLight">Chế độ xem thử:</span>
+          <button id="live-demo-toggle" type="button" class="relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all bg-roseWarm text-white shadow-sm hover:bg-roseDeep">
+            <span id="live-toggle-dot" class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+            <span id="live-toggle-label">Đang Live</span>
           </button>
         </div>
       </div>
 
-      <div class="tracker-layout live-tracker-wrap">
-        <div class="calendar-panel">
-          <div class="calendar-header">
-            <button class="cal-nav-btn" id="livePrevMonth" aria-label="Tháng trước">◀</button>
-            <h3 id="liveMonthLabel">Tháng 11, 2026</h3>
-            <button class="cal-nav-btn" id="liveNextMonth" aria-label="Tháng sau">▶</button>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div id="live-status-card" class="lg:col-span-8 rounded-[2rem] bg-white border border-pastelPink/50 shadow-pastel overflow-hidden"></div>
+
+        <div id="tiktok-profile-card" class="lg:col-span-4 rounded-[2rem] bg-gradient-to-b from-white to-blushSoft/70 border border-pastelPink/50 shadow-pastel p-6 flex flex-col justify-between space-y-5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 rounded-[2rem] bg-berryDark text-white p-5 sm:p-6 shadow-xl border border-roseWarm/25">
+          <div class="flex items-center justify-between mb-5">
+            <button id="live-prev-month" type="button" aria-label="Tháng trước" class="w-10 h-10 rounded-2xl bg-berryCell hover:bg-roseWarm/30 text-pastelPink flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="text-center">
+              <h3 id="live-calendar-title" class="font-display text-lg sm:text-xl font-bold text-white">
+                Lịch sử Live · Tháng 11, 2026
+              </h3>
+              <p class="text-[11px] text-pastelPink/75 font-semibold">Ngày sáng đèn là ngày Shi đã lên live ✨</p>
+            </div>
+            <button id="live-next-month" type="button" aria-label="Tháng sau" class="w-10 h-10 rounded-2xl bg-berryCell hover:bg-roseWarm/30 text-pastelPink flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
           </div>
 
-          <div class="calendar-weekdays">
-            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-bold text-pastelPink/60 mb-2">
+            <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
           </div>
 
-          <div id="liveCalendarGrid" class="calendar-grid">
-            <!-- JS tự vẽ các ô ngày live sáng/tối -->
-          </div>
-
-          <div class="calendar-legend">
-            <span><i class="dot lit-live"></i> Ngày đã lên Live</span>
-            <span><i class="dot dark"></i> Không có Live</span>
-          </div>
+          <div id="live-calendar-grid" class="grid grid-cols-7 gap-2"></div>
         </div>
 
-        <div class="detail-panel" id="liveDetailPanel">
-          <div class="empty-detail">
-            <span class="empty-icon">🎙️</span>
-            <p>Bấm vào một ngày <strong>sáng đèn</strong> để xem thông tin buổi Live của Shi hôm đó.</p>
-          </div>
+        <div class="lg:col-span-7 rounded-[2rem] bg-white border border-pastelPink/50 shadow-pastel p-6 sm:p-7">
+          <div id="live-detail-panel"></div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- MỤC 5: ÂM NHẠC (COMING SOON) -->
-  <section id="music" class="section">
-    <div class="container">
-      <div class="music-coming-soon">
-        <div class="vinyl-disc" aria-hidden="true">
-          <div class="vinyl-center">🎀</div>
-        </div>
-        <div class="music-info">
-          <span class="cute-pill">🎵 Coming Soon</span>
-          <h2>Bài Hát Dành Riêng Cho Shi</h2>
-          <p>
-            Ca khúc đặc biệt tụi mình đang viết dành tặng riêng cho Shizuka hiện đang được hoàn thiện.
-            Khi hoàn tất bản thu, trình phát nhạc và lời bài hát sẽ chính thức mở khóa tại góc nhỏ này!
+    <!-- ==================== 6. GÓC ÂM NHẠC (COMING SOON) ==================== -->
+    <section id="am-nhac" class="scroll-mt-24">
+      <div class="relative overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-white via-blushSoft/70 to-pastelPink/35 border border-pastelPink/60 shadow-pastel p-8 sm:p-12 text-center">
+        <div class="pointer-events-none absolute top-6 left-8 text-2xl opacity-40 animate-floatSlow">🎵</div>
+        <div class="pointer-events-none absolute bottom-8 right-10 text-2xl opacity-40 animate-floatSlow" style="animation-delay: 1.2s;">🎶</div>
+
+        <div class="relative z-10 max-w-xl mx-auto flex flex-col items-center space-y-5">
+          <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center">
+            <div class="w-full h-full rounded-full bg-gradient-to-tr from-berryDark via-[#382732] to-[#523949] shadow-xl flex items-center justify-center animate-spinSlow border-4 border-pastelPink/80">
+              <div class="w-24 h-24 rounded-full border border-white/10 flex items-center justify-center">
+                <div class="w-16 h-16 rounded-full border border-white/10 flex items-center justify-center">
+                  <div class="w-12 h-12 rounded-full bg-gradient-to-br from-pastelPink to-roseWarm flex items-center justify-center shadow-inner">
+                    <div class="w-3 h-3 rounded-full bg-white"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="absolute -top-1 -right-1 text-2xl drop-shadow-sm">🎀</span>
+          </div>
+
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-pastelPink text-roseWarm text-xs font-extrabold tracking-wide shadow-sm">
+            <span>✨</span> COMING SOON
+          </div>
+
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-cocoa">
+            Góc Âm Nhạc — Coming Soon 🎀
+          </h2>
+
+          <p class="text-sm sm:text-base text-cocoaLight leading-relaxed">
+            Một ca khúc đặc biệt mà tụi mình đang tỉ mỉ viết lời và hoàn thiện dành tặng riêng cho <strong class="text-roseWarm">Shizuka</strong>. Khi giai điệu cuối cùng vang lên trọn vẹn, góc nhỏ này sẽ mở cửa để mọi người cùng thưởng thức nhé!
           </p>
-          <div class="equalizer" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span>
+
+          <div class="w-full max-w-sm bg-white/90 rounded-2xl p-4 border border-pastelPink/50 shadow-sm space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-cocoa">
+              <span>🎼 Đang viết lời &amp; hòa âm...</span>
+              <span class="text-roseWarm">Đang hoàn thiện</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-blushSoft overflow-hidden">
+              <div class="h-full w-2/3 rounded-full bg-gradient-to-r from-pastelPink to-roseWarm animate-pulse"></div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CHÂN TRANG -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p><strong>forshi 🎀</strong> — Made with love exclusively for Shizuka.</p>
-      <p class="footer-sub">forshi.onrender.com • Mọi khoảnh khắc và kỷ niệm thuộc về hành trình của Shi.</p>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-12 border-t border-pastelPink/40 bg-white/80 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 text-center space-y-2">
+      <div class="inline-flex items-center gap-2 font-display font-bold text-lg text-cocoa">
+        <span>🎀</span>
+        <span>forshi</span>
+        <span class="text-pastelPink">·</span>
+        <span class="text-roseWarm text-sm font-semibold">All for Shizuka (Shi)</span>
+      </div>
+      <p class="text-xs text-cocoaLight">
+        Được thiết kế với thật nhiều yêu thương &amp; sắc hồng dịu dàng. Mọi số liệu đều có thể dễ dàng tùy chỉnh trên Supabase hoặc trực tiếp trong mã nguồn.
+      </p>
     </div>
   </footer>
 
-  <!-- LIGHTBOX XEM ẢNH PHÓNG TO -->
-  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
-    <button id="lightboxClose" class="lightbox-close" aria-label="Đóng">✕</button>
-    <div class="lightbox-content">
-      <img id="lightboxImg" src="" alt="" />
-      <p id="lightboxCaption"></p>
+  <!-- ==================== LIGHTBOX MODAL XEM ẢNH PHÓNG TO ==================== -->
+  <div id="photo-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-berryDark/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-2xl rounded-[2rem] bg-white border-2 border-pastelPink shadow-2xl overflow-hidden animate-fadeInUp">
+      <button id="lightbox-close" type="button" aria-label="Đóng xem ảnh" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/90 hover:bg-blushSoft text-cocoa flex items-center justify-center shadow-md transition-transform hover:scale-105">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <div id="lightbox-media" class="w-full aspect-[16/10] bg-blushSoft flex items-center justify-center overflow-hidden"></div>
+
+      <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white">
+        <div class="space-y-1">
+          <span id="lightbox-category" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-blushSoft text-roseWarm">Danh mục</span>
+          <h3 id="lightbox-title" class="font-display text-lg font-bold text-cocoa">Tiêu đề ảnh</h3>
+          <p id="lightbox-caption" class="text-xs sm:text-sm text-cocoaLight">Mô tả chi tiết khoảnh khắc</p>
+        </div>
+
+        <div class="flex items-center gap-2 self-end sm:self-center">
+          <button id="lightbox-prev" type="button" class="px-3.5 py-2 rounded-xl bg-blushSoft hover:bg-pastelPink/50 text-cocoa font-bold text-xs transition-colors">← Trước</button>
+          <button id="lightbox-next" type="button" class="px-3.5 py-2 rounded-xl bg-roseWarm hover:bg-roseDeep text-white font-bold text-xs transition-colors">Tiếp →</button>
+        </div>
+      </div>
     </div>
+  </div>
+
+  <!-- ==================== TOAST THÔNG BÁO NHẸ NHÀNG ==================== -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-white border border-pastelPink shadow-pastelHover text-sm font-bold text-cocoa">
+    <span>🎀</span>
+    <span id="toast-message">Thông báo</span>
   </div>
 
   <!-- Thư viện Supabase CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- Code JS chia tách theo đúng thứ tự -->
+  <!-- Các file JS chia tách gọn gàng -->
   <script src="./assets/js/config.js"></script>
   <script src="./assets/js/api.js"></script>
   <script src="./assets/js/main.js"></script>
