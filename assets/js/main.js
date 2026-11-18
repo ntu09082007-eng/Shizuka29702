@@ -11,7 +11,6 @@ const state = {
   liveYear: 2026,
   liveMonth: 10,
   selectedLiveDate: "2026-11-17",
-  isLiveDemo: true,
   lightboxItems: [],
   lightboxIndex: 0
 };
@@ -585,123 +584,86 @@ function renderEventDetailPanel() {
   }
 }
 
-// ==================== TIKTOK LIVE HUB & LỊCH SỬ LIVE ====================
+// ==================== PHÒNG LIVE TIKTOK CỐ ĐỊNH & LỊCH SỬ LIVE ====================
 function renderTikTokLiveSection() {
-  const toggleBtn = document.getElementById("live-demo-toggle");
-  const toggleDot = document.getElementById("live-toggle-dot");
-  const toggleLabel = document.getElementById("live-toggle-label");
-  const navDot = document.getElementById("nav-live-dot");
-
-  if (state.isLiveDemo) {
-    toggleBtn.className = "relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all bg-roseWarm text-white shadow-sm hover:bg-roseDeep";
-    toggleDot.className = "w-2 h-2 rounded-full bg-white animate-ping";
-    toggleLabel.textContent = "Đang Live";
-    if (navDot) navDot.className = "w-2 h-2 rounded-full bg-roseWarm animate-ping";
-  } else {
-    toggleBtn.className = "relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all bg-blushSoft text-cocoaLight hover:bg-pastelPink/40";
-    toggleDot.className = "w-2 h-2 rounded-full bg-cocoaLight/50";
-    toggleLabel.textContent = "Offline";
-    if (navDot) navDot.className = "w-2 h-2 rounded-full bg-pastelPink";
-  }
+  // Tự động chuẩn hóa ID TikTok và tạo link /live trực tiếp
+  const rawHandle = (TIKTOK_PROFILE_DATA.handle || "@shizuka.official").trim();
+  const cleanHandle = rawHandle.startsWith("@") ? rawHandle : `@${rawHandle}`;
+  const liveRoomUrl = `https://www.tiktok.com/${cleanHandle}/live`;
+  const profileUrl =
+    TIKTOK_PROFILE_DATA.tiktokUrl && TIKTOK_PROFILE_DATA.tiktokUrl !== "https://www.tiktok.com/"
+      ? TIKTOK_PROFILE_DATA.tiktokUrl
+      : `https://www.tiktok.com/${cleanHandle}`;
 
   const statusCard = document.getElementById("live-status-card");
   if (statusCard) {
-    if (state.isLiveDemo) {
-      statusCard.innerHTML = `
-        <div class="relative bg-gradient-to-br from-berryDark via-[#2D1F28] to-[#4A2B3D] p-6 sm:p-8 text-white h-full flex flex-col justify-between gap-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-roseWarm text-white text-xs font-extrabold tracking-wide shadow-fairyGlow">
-              <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
-              <span>SHIZUKA ĐANG LIVE</span>
-            </div>
-            <span class="px-3 py-1 rounded-full bg-white/10 text-pastelPink text-xs font-bold">
-              👀 ${TIKTOK_PROFILE_DATA.liveViewersDemo}
-            </span>
+    statusCard.innerHTML = `
+      <div class="relative bg-gradient-to-br from-berryDark via-[#2D1F28] to-[#4A2B3D] p-6 sm:p-8 text-white h-full flex flex-col justify-between gap-6">
+        <!-- Thanh tiêu đề Phòng Live cố định -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-roseWarm text-white text-xs font-extrabold tracking-wide shadow-fairyGlow">
+            <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+            <span>PHÒNG LIVE TIKTOK CỦA SHI</span>
           </div>
+          <span class="px-3 py-1 rounded-full bg-white/10 text-pastelPink text-xs font-bold">
+            ✨ ${cleanHandle}/live
+          </span>
+        </div>
 
-          <div class="rounded-3xl bg-white/5 border border-pastelPink/25 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
-            <div class="relative shrink-0">
-              <div class="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-roseWarm to-fairyLight shadow-fairyGlow">
-                <div class="w-full h-full rounded-full bg-blushSoft flex items-center justify-center text-3xl">🎀</div>
-              </div>
-              <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-roseWarm text-[10px] font-extrabold text-white">LIVE</span>
+        <!-- Khung giới thiệu Phòng Live -->
+        <div class="rounded-3xl bg-white/5 border border-pastelPink/25 p-5 sm:p-6 flex flex-col sm:flex-row items-center gap-5">
+          <div class="relative shrink-0">
+            <div class="w-20 h-20 rounded-full p-1 bg-gradient-to-tr from-roseWarm to-fairyLight shadow-fairyGlow">
+              <div class="w-full h-full rounded-full bg-blushSoft flex items-center justify-center text-3xl">🎀</div>
             </div>
-            <div class="text-center sm:text-left space-y-1.5 flex-1">
-              <span class="text-xs font-bold text-pastelPink">🎮 ${TIKTOK_PROFILE_DATA.liveGameDemo}</span>
-              <h3 class="font-display text-lg sm:text-xl font-bold text-white leading-snug">
-                ${TIKTOK_PROFILE_DATA.liveTitleDemo}
-              </h3>
-              <p class="text-xs text-white/70">
-                TikTok không cho phép phát trực tiếp video live trong iframe ngoài nên bạn có thể bấm nút bên dưới để mở thẳng phòng live của Shi nhé!
-              </p>
-            </div>
+            <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-roseWarm text-[10px] font-extrabold text-white tracking-wider">LIVE</span>
           </div>
+          <div class="text-center sm:text-left space-y-1.5 flex-1">
+            <span class="text-xs font-bold text-pastelPink">🎮 Tuyển thủ Esports &amp; Streamer</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-white leading-snug">
+              Giao lưu, leo rank &amp; trò chuyện trực tiếp cùng Shizuka 🎀
+            </h3>
+            <p class="text-xs text-white/75 leading-relaxed">
+              Bấm nút <strong>Vào Phòng Live</strong> bên dưới sẽ mở thẳng đường dẫn <code>tiktok.com/${cleanHandle}/live</code> — nếu Shi đang phát sóng bạn sẽ vào thẳng phòng live, nếu Shi đang nghỉ sẽ mở trang TikTok cá nhân của Shi nhé!
+            </p>
+          </div>
+        </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <a href="${TIKTOK_PROFILE_DATA.tiktokUrl}" target="_blank" rel="noopener noreferrer"
+        <!-- Cụm nút mở thẳng Phòng Live / Kênh cá nhân / Copy ID -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a href="${liveRoomUrl}" target="_blank" rel="noopener noreferrer"
                class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-fairyPink to-roseWarm hover:from-roseWarm hover:to-roseDeep text-white font-display font-bold text-sm shadow-fairyGlow transition-all hover:-translate-y-0.5">
-              <span>🎥 Xem trực tiếp trên TikTok</span>
+              <span>🎥 Vào Phòng Live của Shi</span>
               <span>↗</span>
             </a>
-            <button type="button" id="copy-tiktok-btn"
-               class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-pastelPink text-xs font-bold transition-colors">
-              📋 Sao chép ID ${TIKTOK_PROFILE_DATA.handle}
-            </button>
-          </div>
-        </div>
-      `;
-    } else {
-      statusCard.innerHTML = `
-        <div class="p-6 sm:p-8 h-full flex flex-col justify-between gap-6 bg-gradient-to-br from-white via-blush to-blushSoft/60">
-          <div class="flex items-center justify-between gap-3">
-            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blushSoft border border-pastelPink text-cocoaLight text-xs font-extrabold">
-              <span class="w-2.5 h-2.5 rounded-full bg-pastelPink"></span>
-              HIỆN ĐANG OFFLINE
-            </span>
-            <span class="text-xs font-bold text-cocoaLight">🌙 Nghỉ ngơi nạp năng lượng</span>
-          </div>
-
-          <div class="rounded-3xl bg-white border border-pastelPink/50 p-6 flex flex-col sm:flex-row items-center gap-5 shadow-sm">
-            <div class="w-20 h-20 rounded-full bg-blushSoft border-2 border-pastelPink flex items-center justify-center text-3xl shrink-0">
-              💤
-            </div>
-            <div class="text-center sm:text-left space-y-1.5">
-              <h3 class="font-display text-xl font-bold text-cocoa">
-                Shi hiện đang nghỉ ngơi 🎀
-              </h3>
-              <p class="text-sm text-cocoaLight leading-relaxed">
-                ${TIKTOK_PROFILE_DATA.lastStreamNote}. Khi nào Shi mở live xong, ngày hôm đó sẽ tự động bật đèn hồng rực rỡ trên Lịch sử Live bên dưới!
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <a href="${TIKTOK_PROFILE_DATA.tiktokUrl}" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-roseWarm hover:bg-roseDeep text-white font-display font-bold text-sm shadow-pastel transition-all">
-              <span>✨ Ghé kênh TikTok của Shi</span>
+            <a href="${profileUrl}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors">
+              <span>🌸 Trang cá nhân</span>
               <span>↗</span>
             </a>
-            <button type="button" id="copy-tiktok-btn"
-               class="px-4 py-3 rounded-2xl bg-blushSoft hover:bg-pastelPink/50 text-cocoa text-xs font-bold transition-colors">
-              📋 Sao chép ID ${TIKTOK_PROFILE_DATA.handle}
-            </button>
           </div>
+
+          <button type="button" id="copy-tiktok-btn"
+             class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-pastelPink text-xs font-bold transition-colors">
+            📋 Sao chép ID ${cleanHandle}
+          </button>
         </div>
-      `;
-    }
+      </div>
+    `;
 
     const copyBtn = document.getElementById("copy-tiktok-btn");
     if (copyBtn) {
       copyBtn.addEventListener("click", () => {
         const tempInput = document.createElement("input");
-        tempInput.value = TIKTOK_PROFILE_DATA.handle;
+        tempInput.value = cleanHandle;
         document.body.appendChild(tempInput);
         tempInput.select();
         try {
           document.execCommand("copy");
-          showToast(`Đã sao chép ID ${TIKTOK_PROFILE_DATA.handle} rồi nhé!`);
+          showToast(`Đã sao chép ID ${cleanHandle} rồi nhé!`);
         } catch (e) {
-          showToast(`ID TikTok của Shi: ${TIKTOK_PROFILE_DATA.handle}`);
+          showToast(`ID TikTok của Shi: ${cleanHandle}`);
         }
         document.body.removeChild(tempInput);
       });
@@ -718,7 +680,7 @@ function renderTikTokLiveSection() {
           </div>
           <div>
             <h3 class="font-display font-bold text-base text-cocoa">${TIKTOK_PROFILE_DATA.displayName}</h3>
-            <p class="text-xs font-bold text-roseWarm">${TIKTOK_PROFILE_DATA.handle}</p>
+            <p class="text-xs font-bold text-roseWarm">${cleanHandle}</p>
           </div>
         </div>
 
@@ -851,12 +813,6 @@ function initInteractions() {
     renderTikTokLiveSection();
   });
 
-  document.getElementById("live-demo-toggle")?.addEventListener("click", () => {
-    state.isLiveDemo = !state.isLiveDemo;
-    renderTikTokLiveSection();
-    showToast(state.isLiveDemo ? "Đang xem chế độ: Shizuka Đang Live 🎥" : "Đang xem chế độ: Shizuka Offline 💤");
-  });
-
   document.getElementById("lightbox-close")?.addEventListener("click", closeLightbox);
   document.getElementById("photo-lightbox")?.addEventListener("click", (e) => {
     if (e.target.id === "photo-lightbox") closeLightbox();
@@ -885,9 +841,6 @@ function initInteractions() {
 window.addEventListener("DOMContentLoaded", async () => {
   try {
     await syncFromSupabaseIfAvailable();
-    if (typeof window.INITIAL_LIVE_STATE === "boolean") {
-      state.isLiveDemo = window.INITIAL_LIVE_STATE;
-    }
     const eventKeys = Object.keys(EVENTS_DATA).sort();
     if (eventKeys.length > 0 && !EVENTS_DATA[state.selectedEventDate]) {
       state.selectedEventDate = eventKeys[0];
