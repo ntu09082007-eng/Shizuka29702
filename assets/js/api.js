@@ -247,13 +247,13 @@ let EVENTS_DATA = {
 // 5. Thông tin kênh TikTok cố định của Shizuka
 let TIKTOK_PROFILE_DATA = {
   handle: "@shizukamoctinh",
-  displayName: "Shizuka",
+  displayName: "Shizuka (Shi) 🎀",
   tiktokUrl: "https://www.tiktok.com/@shizukamoctinh",
-  followers: "360K",
-  likes: "9M",
+  followers: "128.5K",
+  likes: "2.4M",
   usualSchedule: "20:00 - 23:00 (Thứ 3, 5, 7 & CN)",
   liveTitleDemo: "Leo rank buổi tối & tâm sự cùng mọi người nè 🎀✨",
-  liveViewersDemo: "1.842 đang xem",
+  liveViewersDemo: "Đang phát trực tiếp",
   liveGameDemo: "Đấu hạng cùng team",
   lastStreamNote: "Lần live gần nhất: 17/11/2026 · 2 tiếng 45 phút"
 };
@@ -310,7 +310,7 @@ let LIVE_HISTORY_DATA = {
   }
 };
 
-// ==================== HÀM ĐỒNG BỘ DỮ LIỆU TỪ SUPABASE (NẾU CÓ) ====================
+// ==================== HÀM ĐỒNG BỘ DỮ LIỆU TỪ SUPABASE ====================
 const SUPABASE_CATEGORY_MAP = {
   personal: "Cá nhân",
   teammates: "Đồng đội",
@@ -347,7 +347,7 @@ async function syncFromSupabaseIfAvailable() {
       window.forshiDB.from("live_sessions").select("*").order("live_date", { ascending: false })
     ]);
 
-    // 1. Cập nhật cấu hình TikTok nếu người dùng đã chỉnh trên Supabase
+    // 1. Đồng bộ trạng thái is_live (TRUE / FALSE) và thông tin TikTok từ bảng site_config
     if (cfgRes.data) {
       const cfg = cfgRes.data;
       if (cfg.tiktok_username && cfg.tiktok_username !== "@shizuka") {
@@ -359,12 +359,12 @@ async function syncFromSupabaseIfAvailable() {
       if (cfg.live_title) {
         TIKTOK_PROFILE_DATA.liveTitleDemo = cfg.live_title;
       }
-      if (typeof cfg.is_live === "boolean" && cfg.is_live === true) {
-        window.INITIAL_LIVE_STATE = true;
+      if (typeof cfg.is_live === "boolean") {
+        window.INITIAL_LIVE_STATE = cfg.is_live; // Nhận chuẩn cả TRUE và FALSE
       }
     }
 
-    // 2. Nếu bảng achievements trên Supabase đã có dữ liệu -> thay thế
+    // 2. Đồng bộ bảng achievements
     if (achRes.data && achRes.data.length > 0) {
       ACHIEVEMENTS_DATA = achRes.data.map((row, idx) => ({
         id: `ach-db-${row.id || idx}`,
@@ -379,7 +379,7 @@ async function syncFromSupabaseIfAvailable() {
       }));
     }
 
-    // 3. Nếu bảng photos trên Supabase đã có dữ liệu -> thay thế
+    // 3. Đồng bộ bảng photos
     if (photoRes.data && photoRes.data.length > 0) {
       const themes = ["blush", "peach", "rose", "lavender", "berry"];
       const motifs = ["bow", "team", "trophy", "crown", "stage", "star", "camera", "kitty", "heart"];
@@ -395,7 +395,7 @@ async function syncFromSupabaseIfAvailable() {
       }));
     }
 
-    // 4. Nếu bảng events trên Supabase đã có dữ liệu -> thay thế
+    // 4. Đồng bộ bảng events
     if (evRes.data && evRes.data.length > 0) {
       const today = getTodayYMD();
       const mappedEvents = {};
@@ -424,7 +424,7 @@ async function syncFromSupabaseIfAvailable() {
       }
     }
 
-    // 5. Nếu bảng live_sessions trên Supabase đã có dữ liệu -> thay thế
+    // 5. Đồng bộ bảng live_sessions
     if (liveRes.data && liveRes.data.length > 0) {
       const mappedLives = {};
       liveRes.data.forEach((row) => {
