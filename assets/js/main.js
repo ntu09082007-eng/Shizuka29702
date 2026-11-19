@@ -593,7 +593,7 @@ function renderGlowingCalendar({ containerId, titleId, year, month, dataMap, sel
             : "bg-fairyPink/90 hover:bg-fairyLight text-berryDark shadow-fairyGlow hover:scale-105"
           }">
           <span>${day}</span>
-          <span class="w-1.5 h-1.5 rounded-full bg-white mt-0.5 shadow-sm"></span>
+          <span class="w-4 h-[2.5px] rounded-full bg-white mt-1 shadow-sm"></span>
         </button>
       `;
     } else {
