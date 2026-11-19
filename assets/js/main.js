@@ -1,10 +1,12 @@
 /* =========================================================================
-   LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO FORSHI
+   LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO FORSHI (CHẾ ĐỘ 6 TRANG TAB ĐỘC LẬP)
    ========================================================================= */
 
 const GALLERY_PAGE_SIZE = 6; // Giới hạn 6 ảnh / 1 trang
+const VALID_TABS = ["ho-so", "thanh-tich", "thu-vien", "su-kien", "tiktok-live", "am-nhac"];
 
 const state = {
+  activeTab: "ho-so",
   achievementFilter: "Tất cả",
   galleryFilter: "Tất cả",
   galleryPage: 1, // Trang hiện tại của thư viện ảnh
@@ -38,6 +40,61 @@ function showToast(message) {
     box.classList.add("hidden");
     box.classList.remove("flex");
   }, 2800);
+}
+
+// ==================== CHUYỂN ĐỔI 6 TRANG TAB RIÊNG BIỆT ====================
+function switchTab(tabId, updateHistory = true) {
+  const targetTab = VALID_TABS.includes(tabId) ? tabId : "ho-so";
+  state.activeTab = targetTab;
+
+  // Chỉ hiện đúng 1 section được chọn, ẩn toàn bộ 5 section còn lại
+  document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+    if (panel.dataset.tabPanel === targetTab) {
+      panel.classList.remove("hidden");
+      panel.classList.remove("animate-fadeInUp");
+      void panel.offsetWidth; // Kích hoạt lại hiệu ứng xuất hiện mượt mà
+      panel.classList.add("animate-fadeInUp");
+    } else {
+      panel.classList.add("hidden");
+    }
+  });
+
+  // Tô nổi bật nút đang mở trên thanh menu Desktop
+  document.querySelectorAll(".nav-tab-link").forEach((link) => {
+    const isActive = link.dataset.tabTarget === targetTab;
+    link.classList.toggle("bg-blushSoft", isActive);
+    link.classList.toggle("text-roseWarm", isActive);
+    link.classList.toggle("shadow-sm", isActive);
+    link.classList.toggle("text-cocoa", !isActive);
+    link.classList.toggle("hover:bg-blushSoft", !isActive);
+    link.classList.toggle("hover:text-roseWarm", !isActive);
+  });
+
+  // Tô nổi bật nút đang mở trên menu Mobile
+  document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+    const isActive = link.dataset.tabTarget === targetTab;
+    link.classList.toggle("bg-blushSoft", isActive);
+    link.classList.toggle("text-roseWarm", isActive);
+    link.classList.toggle("text-cocoa", !isActive);
+    link.classList.toggle("hover:bg-blushSoft", !isActive);
+    link.classList.toggle("hover:text-roseWarm", !isActive);
+  });
+
+  // Đóng menu Mobile nếu đang mở
+  document.getElementById("mobile-menu")?.classList.add("hidden");
+
+  // Cập nhật thanh địa chỉ URL để nút Back/Forward hoạt động mượt
+  if (updateHistory && window.location.hash !== `#${targetTab}`) {
+    history.pushState(null, "", `#${targetTab}`);
+  }
+
+  // Luôn đưa tầm nhìn về đầu trang mới
+  window.scrollTo({ top: 0, behavior: "instant" });
+
+  // Nếu vừa mở sang tab Thư viện ảnh trên Laptop, đo lại chiều cao khóa chuẩn cho 6 ảnh
+  if (targetTab === "thu-vien") {
+    syncDesktopGalleryLock();
+  }
 }
 
 // Minh họa SVG pastel đáng yêu làm khung ảnh mẫu (khi chưa có imageUrl thật)
@@ -255,13 +312,36 @@ function renderAchievements() {
 // ==================== RENDER THƯ VIỆN ẢNH (TỐI ƯU RIÊNG CHO LAPTOP & ĐIỆN THOẠI) ====================
 const GALLERY_CATEGORIES = ["Tất cả", "Cá nhân", "Đồng đội", "Thành tích", "MVP / FMVP", "Giải đấu"];
 
-// Chỉ khóa chiều cao cố định trên Laptop/PC (>= 1024px - 3 cột); điện thoại luôn co sát dưới ảnh cuối
 function isDesktopGallery() {
   return window.innerWidth >= 1024;
 }
 
 let lockedGridMinHeight = 0;
 let lastViewportWidth = window.innerWidth;
+
+function syncDesktopGalleryLock() {
+  const grid = document.getElementById("gallery-grid");
+  if (!grid) return;
+
+  const filtered = state.galleryFilter === "Tất cả"
+    ? GALLERY_DATA
+    : GALLERY_DATA.filter(g => g.category === state.galleryFilter);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / GALLERY_PAGE_SIZE));
+
+  if (!isDesktopGallery() || totalPages <= 1) {
+    grid.style.minHeight = "";
+    return;
+  }
+
+  requestAnimationFrame(() => {
+    if (grid.children.length === GALLERY_PAGE_SIZE && grid.offsetHeight > 0) {
+      lockedGridMinHeight = grid.offsetHeight;
+    }
+    if (lockedGridMinHeight > 0) {
+      grid.style.minHeight = `${lockedGridMinHeight}px`;
+    }
+  });
+}
 
 window.addEventListener("resize", () => {
   if (Math.abs(window.innerWidth - lastViewportWidth) > 40) {
@@ -270,16 +350,19 @@ window.addEventListener("resize", () => {
     if (grid) {
       lockedGridMinHeight = 0;
       grid.style.minHeight = "";
+      if (state.activeTab === "thu-vien") {
+        syncDesktopGalleryLock();
+      }
     }
   }
 });
 
-// Chuyển trang: Laptop giữ yên tại chỗ; Điện thoại co sát nút dưới ảnh cuối & đưa về ngay ảnh đầu tiên của trang
+// Chuyển trang: Laptop giữ yên tại chỗ; Điện thoại co sát nút dưới ảnh cuối & đưa về ảnh đầu tiên
 function changeGalleryPage(newPage) {
   const grid = document.getElementById("gallery-grid");
   const desktop = isDesktopGallery();
 
-  if (desktop && grid && grid.children.length === GALLERY_PAGE_SIZE) {
+  if (desktop && grid && grid.children.length === GALLERY_PAGE_SIZE && grid.offsetHeight > 0) {
     lockedGridMinHeight = grid.offsetHeight;
   }
 
@@ -292,7 +375,6 @@ function changeGalleryPage(newPage) {
     }
   } else if (grid) {
     grid.style.minHeight = "";
-    // Đưa khung nhìn về ngay tấm ảnh đầu tiên của trang vừa chọn (trừ chiều cao thanh menu 84px)
     const targetY = grid.getBoundingClientRect().top + window.scrollY - 84;
     window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
   }
@@ -371,21 +453,7 @@ function renderGallery() {
       `;
     }).join("");
 
-    // Laptop/PC (>= 1024px): khóa chiều cao khung theo trang đủ 6 ảnh; Điện thoại: luôn xóa minHeight để nút nằm ngay dưới ảnh cuối
-    if (isDesktopGallery()) {
-      if (pageItems.length === GALLERY_PAGE_SIZE) {
-        requestAnimationFrame(() => {
-          lockedGridMinHeight = grid.offsetHeight;
-          if (totalPages > 1) {
-            grid.style.minHeight = `${lockedGridMinHeight}px`;
-          }
-        });
-      } else if (totalPages <= 1) {
-        grid.style.minHeight = "";
-      }
-    } else {
-      grid.style.minHeight = "";
-    }
+    syncDesktopGalleryLock();
 
     grid.querySelectorAll("[data-gallery-idx]").forEach(card => {
       card.addEventListener("click", () => {
@@ -975,14 +1043,33 @@ function renderLiveDetailPanel() {
 
 // ==================== SỰ KIỆN TƯƠNG TÁC ====================
 function initInteractions() {
+  // Gắn sự kiện chuyển Tab cho tất cả nút trên Navbar, Logo và Menu Mobile
+  document.querySelectorAll("[data-tab-target]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchTab(el.dataset.tabTarget, true);
+    });
+  });
+
+  // Hỗ trợ nút Back / Forward của trình duyệt
+  window.addEventListener("hashchange", () => {
+    const hashTab = window.location.hash.replace("#", "");
+    switchTab(hashTab || "ho-so", false);
+  });
+
+  // Menu Mobile: bấm 3 gạch để mở/đóng, bấm ra ngoài tự đóng
   const mobileBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
   if (mobileBtn && mobileMenu) {
-    mobileBtn.addEventListener("click", () => {
+    mobileBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       mobileMenu.classList.toggle("hidden");
     });
-    mobileMenu.querySelectorAll(".mobile-nav-link").forEach(link => {
-      link.addEventListener("click", () => mobileMenu.classList.add("hidden"));
+
+    document.addEventListener("click", (e) => {
+      if (!mobileMenu.classList.contains("hidden") && !mobileMenu.contains(e.target) && !mobileBtn.contains(e.target)) {
+        mobileMenu.classList.add("hidden");
+      }
     });
   }
 
@@ -1054,6 +1141,10 @@ window.addEventListener("DOMContentLoaded", async () => {
     renderEventsSection();
     renderTikTokLiveSection();
     initInteractions();
+
+    // Mở đúng tab theo link URL (nếu có), mặc định là Hồ sơ
+    const initialHash = window.location.hash.replace("#", "");
+    switchTab(VALID_TABS.includes(initialHash) ? initialHash : "ho-so", false);
   } catch (err) {
     console.error("Lỗi khởi tạo forshi:", err);
   }
