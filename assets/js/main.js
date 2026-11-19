@@ -252,10 +252,14 @@ function renderAchievements() {
   }
 }
 
-// ==================== RENDER THƯ VIỆN ẢNH (KHÔNG TẠO KHUNG CHỜ GIẢ & KHÔNG BỊ NHẢY) ====================
+// ==================== RENDER THƯ VIỆN ẢNH (TỐI ƯU RIÊNG CHO LAPTOP & ĐIỆN THOẠI) ====================
 const GALLERY_CATEGORIES = ["Tất cả", "Cá nhân", "Đồng đội", "Thành tích", "MVP / FMVP", "Giải đấu"];
 
-// Lưu chiều cao lớn nhất của lưới 6 ảnh trên mỗi kích thước màn hình để không bị co giật
+// Chỉ khóa chiều cao cố định trên Laptop/PC (>= 1024px - 3 cột); điện thoại luôn co sát dưới ảnh cuối
+function isDesktopGallery() {
+  return window.innerWidth >= 1024;
+}
+
 let lockedGridMinHeight = 0;
 let lastViewportWidth = window.innerWidth;
 
@@ -270,21 +274,27 @@ window.addEventListener("resize", () => {
   }
 });
 
-// Chuyển trang mượt và giữ khóa vị trí để không bao giờ bị nhảy đi chỗ khác
+// Chuyển trang: Laptop giữ yên tại chỗ; Điện thoại co sát nút dưới ảnh cuối & đưa về ngay ảnh đầu tiên của trang
 function changeGalleryPage(newPage) {
   const grid = document.getElementById("gallery-grid");
+  const desktop = isDesktopGallery();
 
-  // Nếu đang ở trang có đủ 6 ảnh, ghi nhớ chiều cao chuẩn của 6 ảnh đó
-  if (grid && grid.children.length === GALLERY_PAGE_SIZE) {
+  if (desktop && grid && grid.children.length === GALLERY_PAGE_SIZE) {
     lockedGridMinHeight = grid.offsetHeight;
   }
 
   state.galleryPage = newPage;
   renderGallery();
 
-  // Áp dụng chiều cao đệm trong suốt (không vẽ khung giả, chỉ giữ khoảng trống sạch sẽ)
-  if (grid && lockedGridMinHeight > 0) {
-    grid.style.minHeight = `${lockedGridMinHeight}px`;
+  if (desktop) {
+    if (grid && lockedGridMinHeight > 0) {
+      grid.style.minHeight = `${lockedGridMinHeight}px`;
+    }
+  } else if (grid) {
+    grid.style.minHeight = "";
+    // Đưa khung nhìn về ngay tấm ảnh đầu tiên của trang vừa chọn (trừ chiều cao thanh menu 84px)
+    const targetY = grid.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
   }
 }
 
@@ -330,7 +340,6 @@ function renderGallery() {
   const pageItems = filtered.slice(startIndex, startIndex + GALLERY_PAGE_SIZE);
 
   if (grid) {
-    // Đảm bảo các thẻ xếp từ trên xuống, không bị kéo giãn chiều cao khi trang có ít hơn 6 ảnh
     grid.classList.add("content-start", "items-start");
 
     grid.innerHTML = pageItems.map((item, idx) => {
@@ -362,15 +371,19 @@ function renderGallery() {
       `;
     }).join("");
 
-    // Nếu trang hiện tại có đủ 6 ảnh, cập nhật chiều cao chuẩn
-    if (pageItems.length === GALLERY_PAGE_SIZE) {
-      requestAnimationFrame(() => {
-        lockedGridMinHeight = grid.offsetHeight;
-        if (totalPages > 1) {
-          grid.style.minHeight = `${lockedGridMinHeight}px`;
-        }
-      });
-    } else if (totalPages <= 1) {
+    // Laptop/PC (>= 1024px): khóa chiều cao khung theo trang đủ 6 ảnh; Điện thoại: luôn xóa minHeight để nút nằm ngay dưới ảnh cuối
+    if (isDesktopGallery()) {
+      if (pageItems.length === GALLERY_PAGE_SIZE) {
+        requestAnimationFrame(() => {
+          lockedGridMinHeight = grid.offsetHeight;
+          if (totalPages > 1) {
+            grid.style.minHeight = `${lockedGridMinHeight}px`;
+          }
+        });
+      } else if (totalPages <= 1) {
+        grid.style.minHeight = "";
+      }
+    } else {
       grid.style.minHeight = "";
     }
 
@@ -382,7 +395,7 @@ function renderGallery() {
     });
   }
 
-  // Render cụm nút phân trang cố định ở dưới
+  // Render cụm nút phân trang nằm ngay dưới ảnh cuối cùng
   if (paginationEl) {
     const isFirst = state.galleryPage <= 1;
     const isLast = state.galleryPage >= totalPages;
