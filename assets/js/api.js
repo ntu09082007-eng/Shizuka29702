@@ -255,7 +255,7 @@ let TIKTOK_PROFILE_DATA = {
   liveTitleDemo: "Leo rank buổi tối & tâm sự cùng mọi người nè 🎀✨",
   liveViewersDemo: "Đang phát trực tiếp",
   liveGameDemo: "Đấu hạng cùng team",
-  lastStreamNote: "Lần live gần nhất: 17/11/2026 · 2 tiếng 45 phút"
+  lastStreamNote: "Lần live gần nhất: 18/11/2026 · 2 tiếng 25 phút"
 };
 
 // 6. Dữ liệu Lịch sử Live trên TikTok mặc định
@@ -424,7 +424,7 @@ async function syncFromSupabaseIfAvailable() {
       }
     }
 
-    // 5. Đồng bộ bảng live_sessions
+    // 5. Đồng bộ bảng live_sessions & tự động cập nhật "Lần live gần nhất"
     if (liveRes.data && liveRes.data.length > 0) {
       const mappedLives = {};
       liveRes.data.forEach((row) => {
@@ -439,8 +439,16 @@ async function syncFromSupabaseIfAvailable() {
           note: row.note || ""
         };
       });
-      if (Object.keys(mappedLives).length > 0) {
+
+      const sortedDates = Object.keys(mappedLives).sort();
+      if (sortedDates.length > 0) {
         LIVE_HISTORY_DATA = mappedLives;
+
+        // Lấy tự động buổi live mới nhất để hiển thị ở khung Offline
+        const latestKey = sortedDates[sortedDates.length - 1];
+        const latestSession = mappedLives[latestKey];
+        const durationText = latestSession.duration ? ` · ${latestSession.duration}` : "";
+        TIKTOK_PROFILE_DATA.lastStreamNote = `Lần live gần nhất: ${latestSession.dateText}${durationText}`;
       }
     }
   } catch (err) {
