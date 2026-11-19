@@ -1131,8 +1131,14 @@ window.addEventListener("DOMContentLoaded", async () => {
       state.selectedEventDate = eventKeys[0];
     }
     const liveKeys = Object.keys(LIVE_HISTORY_DATA).sort();
-    if (liveKeys.length > 0 && !LIVE_HISTORY_DATA[state.selectedLiveDate]) {
-      state.selectedLiveDate = liveKeys[liveKeys.length - 1];
+    if (liveKeys.length > 0) {
+      const latestLiveKey = liveKeys[liveKeys.length - 1];
+      state.selectedLiveDate = latestLiveKey;
+      const [ly, lm] = latestLiveKey.split("-").map(Number);
+      if (ly && lm) {
+        state.liveYear = ly;
+        state.liveMonth = lm - 1;
+      }
     }
 
     renderProfile();
