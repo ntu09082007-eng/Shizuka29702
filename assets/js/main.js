@@ -1,22 +1,27 @@
 /* =========================================================================
-   LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO FORSHI (CHẾ ĐỘ 6 TRANG TAB ĐỘC LẬP)
+   LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO FORSHI (6 TAB ĐỘC LẬP + DỮ LIỆU THẬT)
    ========================================================================= */
 
-const GALLERY_PAGE_SIZE = 6; // Giới hạn 6 ảnh / 1 trang
+const GALLERY_PAGE_SIZE = 6; // Cố định 6 ảnh / 1 trang (2x3 mobile, 3x2 laptop)
 const VALID_TABS = ["ho-so", "thanh-tich", "thu-vien", "su-kien", "tiktok-live", "am-nhac"];
 
 const state = {
   activeTab: "ho-so",
-  achievementFilter: "Tất cả",
+  matchTournament: "Tất cả",
+  matchOnlyPlayoffs: false,
+  matchOnlyMvp: false,
+  expandedMatchId: "m-qogs-8", // Mặc định mở sẵn trận Chung kết FMVP lịch sử
+  mediaCategory: "Tất cả",
+  mediaYear: "Tất cả",
   galleryFilter: "Tất cả",
-  galleryPage: 1, // Trang hiện tại của thư viện ảnh
+  galleryPage: 1,
   eventYear: 2026,
   eventMonth: 10, // 10 = Tháng 11
-  selectedEventDate: "2026-11-05",
+  selectedEventDate: "2026-11-07",
   liveYear: 2026,
   liveMonth: 10,
-  selectedLiveDate: "2026-11-17",
-  isLiveDemo: false, // Mặc định Offline, tự động bật thành true khi is_live trên Supabase = TRUE
+  selectedLiveDate: "2026-11-19",
+  isLiveDemo: false, // Đồng bộ từ site_config.is_live trên Supabase
   lightboxItems: [],
   lightboxIndex: 0
 };
@@ -47,19 +52,17 @@ function switchTab(tabId, updateHistory = true) {
   const targetTab = VALID_TABS.includes(tabId) ? tabId : "ho-so";
   state.activeTab = targetTab;
 
-  // Chỉ hiện đúng 1 section được chọn, ẩn toàn bộ 5 section còn lại
   document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
     if (panel.dataset.tabPanel === targetTab) {
       panel.classList.remove("hidden");
       panel.classList.remove("animate-fadeInUp");
-      void panel.offsetWidth; // Kích hoạt lại hiệu ứng xuất hiện mượt mà
+      void panel.offsetWidth;
       panel.classList.add("animate-fadeInUp");
     } else {
       panel.classList.add("hidden");
     }
   });
 
-  // Tô nổi bật nút đang mở trên thanh menu Desktop
   document.querySelectorAll(".nav-tab-link").forEach((link) => {
     const isActive = link.dataset.tabTarget === targetTab;
     link.classList.toggle("bg-blushSoft", isActive);
@@ -70,7 +73,6 @@ function switchTab(tabId, updateHistory = true) {
     link.classList.toggle("hover:text-roseWarm", !isActive);
   });
 
-  // Tô nổi bật nút đang mở trên menu Mobile
   document.querySelectorAll(".mobile-nav-link").forEach((link) => {
     const isActive = link.dataset.tabTarget === targetTab;
     link.classList.toggle("bg-blushSoft", isActive);
@@ -80,24 +82,20 @@ function switchTab(tabId, updateHistory = true) {
     link.classList.toggle("hover:text-roseWarm", !isActive);
   });
 
-  // Đóng menu Mobile nếu đang mở
   document.getElementById("mobile-menu")?.classList.add("hidden");
 
-  // Cập nhật thanh địa chỉ URL để nút Back/Forward hoạt động mượt
   if (updateHistory && window.location.hash !== `#${targetTab}`) {
     history.pushState(null, "", `#${targetTab}`);
   }
 
-  // Luôn đưa tầm nhìn về đầu trang mới
   window.scrollTo({ top: 0, behavior: "instant" });
 
-  // Nếu vừa mở sang tab Thư viện ảnh trên Laptop, đo lại chiều cao khóa chuẩn cho 6 ảnh
   if (targetTab === "thu-vien") {
     syncDesktopGalleryLock();
   }
 }
 
-// Minh họa SVG pastel đáng yêu làm khung ảnh mẫu (khi chưa có imageUrl thật)
+// Minh họa SVG pastel đáng yêu làm khung ảnh mẫu (khi chưa dán imageUrl thật)
 function buildArtworkHTML(item, aspectClass = "aspect-[4/3]") {
   if (item.imageUrl && item.imageUrl.trim() !== "") {
     return `
@@ -195,31 +193,34 @@ function buildFallbackSVG(theme, motif, label) {
       <circle cx="330" cy="44" r="12" fill="${accent}" opacity="0.22"/>
       <circle cx="72" cy="216" r="10" fill="${accent}" opacity="0.2"/>
       ${icons[motif] || icons.bow}
-      <rect x="85" y="182" width="230" height="32" rx="16" fill="#FFFFFF" opacity="${isDark ? 0.14 : 0.85}"/>
-      <text x="200" y="203" text-anchor="middle" fill="${textColor}" font-family="Quicksand, sans-serif" font-size="13" font-weight="700">
-        ${label.length > 28 ? label.slice(0, 27) + "…" : label}
+      <rect x="75" y="184" width="250" height="32" rx="16" fill="#FFFFFF" opacity="${isDark ? 0.14 : 0.88}"/>
+      <text x="200" y="205" text-anchor="middle" fill="${textColor}" font-family="Quicksand, sans-serif" font-size="13" font-weight="700">
+        ${label.length > 26 ? label.slice(0, 25) + "…" : label}
       </text>
     </svg>
   `;
 }
 window.buildFallbackSVG = buildFallbackSVG;
 
-// ==================== RENDER HỒ SƠ (PROFILE) ====================
+// ==================== 1. RENDER HỒ SƠ & DẢI HÀNH TRÌNH ĐỘI TUYỂN ====================
 function renderProfile() {
+  const subtitleEl = document.getElementById("profile-subtitle");
   const bioEl = document.getElementById("profile-bio");
   const tagsEl = document.getElementById("profile-tags");
   const statsEl = document.getElementById("profile-stats-grid");
+  const teamsEl = document.getElementById("profile-teams-ribbon");
   const avatarBox = document.getElementById("hero-avatar-box");
 
   if (PROFILE_DATA.avatarUrl && avatarBox) {
-    avatarBox.innerHTML = `<img src="${PROFILE_DATA.avatarUrl}" alt="${PROFILE_DATA.playerName}" class="w-full h-full object-cover" />`;
+    avatarBox.innerHTML = `<img src="${PROFILE_DATA.avatarUrl}" alt="${PROFILE_DATA.ign}" class="w-full h-full object-cover" />`;
   }
 
+  if (subtitleEl) subtitleEl.textContent = PROFILE_DATA.subtitle;
   if (bioEl) bioEl.textContent = PROFILE_DATA.bio;
 
   if (tagsEl) {
     tagsEl.innerHTML = PROFILE_DATA.tags.map(tag => `
-      <span class="px-3.5 py-1.5 rounded-full bg-white border border-pastelPink/60 text-xs font-bold text-cocoa shadow-sm">
+      <span class="px-3 py-1 rounded-full bg-white border border-pastelPink/60 text-[11px] sm:text-xs font-bold text-cocoa shadow-sm">
         ${tag}
       </span>
     `).join("");
@@ -227,90 +228,279 @@ function renderProfile() {
 
   if (statsEl) {
     statsEl.innerHTML = PROFILE_DATA.highlights.map(stat => `
-      <div class="rounded-3xl bg-white/95 border border-pastelPink/50 p-4 shadow-sm hover:shadow-pastel hover:-translate-y-0.5 transition-all text-center lg:text-left">
-        <div class="text-xl mb-1">${stat.icon}</div>
-        <div class="font-display text-2xl font-extrabold text-roseWarm leading-none">${stat.value}</div>
+      <div class="rounded-2xl sm:rounded-3xl bg-white/95 border border-pastelPink/50 p-3 sm:p-4 shadow-sm hover:shadow-pastel hover:-translate-y-0.5 transition-all text-center lg:text-left">
+        <div class="text-lg sm:text-xl mb-1">${stat.icon}</div>
+        <div class="font-display text-xl sm:text-2xl font-extrabold text-roseWarm leading-none">${stat.value}</div>
         <div class="text-xs font-bold text-cocoa mt-1.5">${stat.label}</div>
-        <div class="text-[11px] text-cocoaLight mt-0.5">${stat.sub}</div>
+        <div class="text-[11px] text-cocoaLight mt-0.5 line-clamp-1">${stat.sub}</div>
+      </div>
+    `).join("");
+  }
+
+  if (teamsEl && PROFILE_DATA.teamsJourney) {
+    teamsEl.innerHTML = PROFILE_DATA.teamsJourney.map((t, idx) => `
+      <div class="inline-flex items-center gap-1.5">
+        <span title="${t.name} (${t.period})"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-2xl text-xs font-extrabold border ${
+                t.current
+                  ? "bg-roseWarm text-white border-roseWarm shadow-sm"
+                  : "bg-blush text-cocoa border-pastelPink/60"
+              }">
+          <span>${t.short}</span>
+          <span class="text-[10px] font-semibold ${t.current ? 'text-white/85' : 'text-cocoaLight'}">${t.period}</span>
+        </span>
+        ${idx < PROFILE_DATA.teamsJourney.length - 1 ? `<span class="text-pastelPink font-bold text-xs">→</span>` : ""}
       </div>
     `).join("");
   }
 }
 
-// ==================== RENDER THÀNH TÍCH (GIỮ NGUYÊN TIMELINE DỌC) ====================
-function renderAchievements() {
-  const filterBar = document.getElementById("achievement-filters");
-  const timeline = document.getElementById("achievements-timeline");
-  const years = ["Tất cả", ...new Set(ACHIEVEMENTS_DATA.map(a => a.year))];
+// ==================== 2. RENDER BẢNG VÀNG THÀNH TÍCH (HIỂN THỊ ĐỦ 8/8 CỘT MỐC) ====================
+function getMedalBadgeStyle(medal) {
+  if (medal === "gold") {
+    return "bg-amber-50 text-amber-800 border-amber-300";
+  }
+  if (medal === "silver") {
+    return "bg-slate-100 text-slate-700 border-slate-300";
+  }
+  if (medal === "bronze") {
+    return "bg-orange-50 text-orange-800 border-orange-200";
+  }
+  return "bg-blushSoft text-roseDeep border-pastelPink";
+}
 
-  if (filterBar) {
-    filterBar.innerHTML = years.map(y => {
-      const active = state.achievementFilter === y;
+function getTierBadgeStyle(tier) {
+  if (tier === "Quốc tế") return "bg-purple-50 text-purple-700 border-purple-200";
+  if (tier === "Sinh viên") return "bg-sky-50 text-sky-700 border-sky-200";
+  return "bg-blushSoft text-roseDeep border-pastelPink";
+}
+
+function renderAchievements() {
+  const listEl = document.getElementById("achievements-list");
+  if (!listEl) return;
+
+  listEl.innerHTML = ACHIEVEMENTS_DATA.map((item) => {
+    const medalStyle = getMedalBadgeStyle(item.medal);
+    const tierStyle = getTierBadgeStyle(item.tier);
+    const medalIcon = item.medal === "gold" ? "🥇" : (item.medal === "silver" ? "🥈" : (item.medal === "bronze" ? "🥉" : "🎀"));
+
+    return `
+      <article class="rounded-[1.6rem] bg-white border ${item.highlight ? 'border-roseWarm/55 shadow-pastel' : 'border-pastelPink/50 shadow-sm'} p-4 sm:p-5 hover:shadow-pastelHover transition-all">
+        <div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-5">
+
+          <!-- Cột thời gian cố định bên trái (Laptop) / Hàng trên (Mobile) -->
+          <div class="flex items-center justify-between md:justify-start md:flex-col md:items-center md:w-28 shrink-0 gap-2 md:gap-1.5 md:border-r md:border-pastelPink/40 md:pr-4">
+            <span class="font-display font-extrabold text-sm sm:text-base text-roseWarm">${item.dateLabel}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${tierStyle}">
+              ${item.tier || "Chuyên nghiệp"}
+            </span>
+          </div>
+
+          <!-- Nội dung chính -->
+          <div class="flex-1 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${medalStyle}">
+                ${medalIcon} ${item.placement}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blush text-cocoaLight">
+                🛡️ ${item.team}
+              </span>
+            </div>
+
+            <h3 class="font-display text-base sm:text-lg font-bold text-cocoa leading-snug">
+              ${item.tournament}
+            </h3>
+
+            <p class="text-xs sm:text-sm text-cocoaLight leading-relaxed">
+              ${item.description}
+            </p>
+
+            ${item.awards && item.awards.length > 0 ? `
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${item.awards.map(aw => `
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-gradient-to-r from-blushSoft to-pastelPink/40 border border-pastelPink text-[11px] font-extrabold text-roseDeep">
+                    <span>👑</span>
+                    <span>${aw}</span>
+                  </span>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+// ==================== 3. RENDER LỊCH SỬ THI ĐẤU (LỌC 2 TẦNG + ACCORDION) ====================
+const MATCH_TOURNAMENT_TABS = ["Tất cả", "QOG Winter 2026", "APL 2026", "QOG Spring 2026", "VL SEA Games 33"];
+
+function renderMatchHistory() {
+  const tabsEl = document.getElementById("match-tournament-tabs");
+  const chipsEl = document.getElementById("match-chip-filters");
+  const listEl = document.getElementById("match-history-list");
+
+  // Tầng 1: Tabs giải đấu
+  if (tabsEl) {
+    tabsEl.innerHTML = MATCH_TOURNAMENT_TABS.map(t => {
+      const active = state.matchTournament === t;
       return `
-        <button type="button" data-ach-year="${y}"
-          class="px-4 py-1.5 rounded-full text-xs font-extrabold transition-all border ${
+        <button type="button" data-match-tour="${t}"
+          class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border ${
             active
-              ? "bg-roseWarm text-white border-roseWarm shadow-sm"
-              : "bg-white text-cocoaLight border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
+              ? "bg-roseWarm text-white border-roseWarm shadow-pastel"
+              : "bg-white text-cocoa border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
           }">
-          ${y}
+          ${t}
         </button>
       `;
     }).join("");
 
-    filterBar.querySelectorAll("button").forEach(btn => {
+    tabsEl.querySelectorAll("button").forEach(btn => {
       btn.addEventListener("click", () => {
-        state.achievementFilter = btn.dataset.achYear;
-        renderAchievements();
+        state.matchTournament = btn.dataset.matchTour;
+        renderMatchHistory();
       });
     });
   }
 
-  const items = state.achievementFilter === "Tất cả"
-    ? ACHIEVEMENTS_DATA
-    : ACHIEVEMENTS_DATA.filter(a => a.year === state.achievementFilter);
+  // Tầng 2: Chips lọc nhanh (Playoffs/Chung kết & Shizuka MVP)
+  if (chipsEl) {
+    chipsEl.innerHTML = `
+      <span class="text-xs font-bold text-cocoaLight mr-1">Lọc nhanh:</span>
+      <button type="button" id="chip-match-playoff"
+        class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all border ${
+          state.matchOnlyPlayoffs
+            ? "bg-berryDark text-fairyPink border-berryDark shadow-sm"
+            : "bg-white text-cocoaLight border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
+        }">
+        🔥 Playoffs / Chung kết
+      </button>
+      <button type="button" id="chip-match-mvp"
+        class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all border ${
+          state.matchOnlyMvp
+            ? "bg-amber-500 text-white border-amber-500 shadow-sm"
+            : "bg-white text-cocoaLight border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
+        }">
+        👑 Shizuka MVP / FMVP
+      </button>
+    `;
 
-  if (timeline) {
-    timeline.innerHTML = items.map(item => `
-      <article class="relative rounded-[1.8rem] bg-white border ${item.highlight ? 'border-roseWarm/50 shadow-pastel' : 'border-pastelPink/50 shadow-sm'} p-5 sm:p-6 hover:shadow-pastelHover transition-all animate-fadeInUp">
-        <span class="absolute -left-[2.05rem] sm:-left-[2.55rem] top-7 w-5 h-5 rounded-full ${item.highlight ? 'bg-roseWarm ring-4 ring-pastelPink/60' : 'bg-pastelPink ring-4 ring-white'} flex items-center justify-center shadow-sm"></span>
+    document.getElementById("chip-match-playoff")?.addEventListener("click", () => {
+      state.matchOnlyPlayoffs = !state.matchOnlyPlayoffs;
+      renderMatchHistory();
+    });
+    document.getElementById("chip-match-mvp")?.addEventListener("click", () => {
+      state.matchOnlyMvp = !state.matchOnlyMvp;
+      renderMatchHistory();
+    });
+  }
 
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-extrabold ${item.highlight ? 'bg-roseWarm text-white' : 'bg-blushSoft text-roseWarm'}">
-                ${item.highlight ? '🏆' : '🎀'} ${item.placement}
-              </span>
-              <span class="text-xs font-bold text-cocoaLight bg-blush px-2.5 py-1 rounded-full">
-                📅 ${item.dateLabel}
-              </span>
-              <span class="text-xs font-bold text-cocoaLight bg-blush px-2.5 py-1 rounded-full">
-                🤝 ${item.team}
-              </span>
+  // Lọc danh sách trận đấu
+  const filteredMatches = MATCH_HISTORY_DATA.filter(m => {
+    if (state.matchTournament !== "Tất cả" && m.tournamentKey !== state.matchTournament) return false;
+    if (state.matchOnlyPlayoffs && !m.isPlayoff) return false;
+    if (state.matchOnlyMvp && !m.shizukaMvp) return false;
+    return true;
+  });
+
+  if (listEl) {
+    if (filteredMatches.length === 0) {
+      listEl.innerHTML = `
+        <div class="rounded-3xl bg-white border border-pastelPink/50 p-8 text-center space-y-2">
+          <div class="text-2xl">🎀</div>
+          <p class="text-sm font-bold text-cocoa">Không có trận đấu nào khớp với bộ lọc đang chọn.</p>
+          <p class="text-xs text-cocoaLight">Bạn thử tắt bớt thẻ lọc nhanh hoặc chọn lại "Tất cả" nhé!</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = filteredMatches.map(m => {
+      const isOpen = state.expandedMatchId === m.id;
+      const scoreStyle =
+        m.result === "win"
+          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+          : (m.result === "loss"
+            ? "bg-rose-50 text-rose-700 border-rose-200"
+            : "bg-blushSoft text-cocoaLight border-pastelPink");
+
+      return `
+        <div class="rounded-[1.5rem] bg-white border ${isOpen ? 'border-roseWarm/60 shadow-pastel' : 'border-pastelPink/50 shadow-sm'} overflow-hidden transition-all">
+          <button type="button" data-match-toggle="${m.id}"
+            class="w-full text-left p-4 sm:px-5 sm:py-4 hover:bg-blush/50 transition-colors">
+            <!-- Bố cục Mobile (xếp dọc gọn) & Laptop (hàng ngang) -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
+
+              <!-- Ngày giờ & Giải đấu -->
+              <div class="flex flex-wrap items-center justify-between md:justify-start gap-2 md:w-56 shrink-0">
+                <span class="text-xs font-extrabold text-roseWarm bg-blushSoft px-2.5 py-1 rounded-full">
+                  📅 ${m.date}${m.time && m.time !== "Vòng bảng" && m.time !== "Khai màn" && m.time !== "Chung kết" ? " · " + m.time : ""}
+                </span>
+                <span class="text-[11px] font-bold text-cocoaLight">${m.tournamentKey}</span>
+              </div>
+
+              <!-- Tỷ số & Đối thủ (căn giữa lớn trên Mobile, gọn trên Laptop) -->
+              <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-0.5 text-center sm:text-left">
+                  <div class="text-[11px] font-bold text-cocoaLight">${m.stage}</div>
+                  <div class="font-display font-bold text-sm sm:text-base text-cocoa flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                    <span class="text-roseDeep">${m.team}</span>
+                    <span class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-extrabold border ${scoreStyle}">${m.score}</span>
+                    <span>${m.opponent}</span>
+                  </div>
+                </div>
+
+                <!-- Badge MVP & Nút mở rộng Accordion -->
+                <div class="flex items-center justify-center sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0">
+                  ${m.mvpBadge ? `
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${m.shizukaMvp ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-blush text-cocoaLight border border-pastelPink/50'}">
+                      ${m.shizukaMvp ? '👑' : '✨'} ${m.mvpBadge}
+                    </span>
+                  ` : ""}
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blushSoft text-roseWarm text-[11px] font-extrabold">
+                    <span>${isOpen ? "Thu gọn" : "Đội hình"}</span>
+                    <span class="transition-transform ${isOpen ? 'rotate-180' : ''}">▾</span>
+                  </span>
+                </div>
+              </div>
+
             </div>
-            <h3 class="font-display text-lg sm:text-xl font-bold text-cocoa pt-1">
-              ${item.tournament}
-            </h3>
-          </div>
+          </button>
 
-          ${item.award ? `
-            <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-gradient-to-r from-blushSoft to-pastelPink/40 border border-pastelPink text-xs font-extrabold text-roseDeep self-start shrink-0">
-              <span>👑</span>
-              <span>${item.award}</span>
+          <!-- Nội dung Accordion mở rộng tại chỗ -->
+          ${isOpen ? `
+            <div class="px-4 sm:px-5 pb-4 pt-2 border-t border-pastelPink/35 bg-blush/55 space-y-2 text-xs sm:text-sm animate-fadeInUp">
+              <div class="flex items-start gap-2">
+                <span class="font-extrabold text-roseWarm shrink-0">👥 Đội hình:</span>
+                <span class="text-cocoa font-semibold">${m.teammates}</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="font-extrabold text-roseWarm shrink-0">📍 Địa điểm:</span>
+                <span class="text-cocoaLight font-semibold">${m.venue}</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="font-extrabold text-roseWarm shrink-0">📝 Ghi chú:</span>
+                <span class="text-cocoaLight">${m.note}</span>
+              </div>
             </div>
           ` : ""}
         </div>
+      `;
+    }).join("");
 
-        <p class="mt-3 text-sm text-cocoaLight leading-relaxed">
-          ${item.description}
-        </p>
-      </article>
-    `).join("");
+    listEl.querySelectorAll("[data-match-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.matchToggle;
+        state.expandedMatchId = state.expandedMatchId === id ? null : id;
+        renderMatchHistory();
+      });
+    });
   }
 }
 
-// ==================== RENDER THƯ VIỆN ẢNH (TỐI ƯU RIÊNG CHO LAPTOP & ĐIỆN THOẠI) ====================
-const GALLERY_CATEGORIES = ["Tất cả", "Cá nhân", "Đồng đội", "Thành tích", "MVP / FMVP", "Giải đấu"];
+// ==================== 4. RENDER THƯ VIỆN ẢNH (2x3 MOBILE · 3x2 LAPTOP · 6 ẢNH/TRANG) ====================
+const GALLERY_CATEGORIES = ["Tất cả", "Thi đấu & Nâng cúp", "Sự kiện Offline", "Cosplay & Đời thường", "Đồng đội", "MVP / FMVP"];
 
 function isDesktopGallery() {
   return window.innerWidth >= 1024;
@@ -357,7 +547,6 @@ window.addEventListener("resize", () => {
   }
 });
 
-// Chuyển trang: Laptop giữ yên tại chỗ; Điện thoại co sát nút dưới ảnh cuối & đưa về ảnh đầu tiên
 function changeGalleryPage(newPage) {
   const grid = document.getElementById("gallery-grid");
   const desktop = isDesktopGallery();
@@ -390,7 +579,7 @@ function renderGallery() {
       const active = state.galleryFilter === cat;
       return `
         <button type="button" data-gallery-cat="${cat}"
-          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border ${
+          class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border ${
             active
               ? "bg-roseWarm text-white border-roseWarm shadow-pastel"
               : "bg-white text-cocoa border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
@@ -428,24 +617,24 @@ function renderGallery() {
       const globalIndex = startIndex + idx;
       return `
         <div data-gallery-idx="${globalIndex}"
-             class="group cursor-pointer rounded-[1.8rem] bg-white p-3 border border-pastelPink/50 shadow-pastel hover:shadow-pastelHover hover:-translate-y-1 transition-all duration-300 animate-fadeInUp flex flex-col justify-between">
-          <div class="rounded-[1.35rem] overflow-hidden relative">
-            ${buildArtworkHTML(item, "aspect-[16/11]")}
-            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-extrabold text-roseWarm shadow-sm">
+             class="group cursor-pointer rounded-2xl sm:rounded-[1.8rem] bg-white p-2 sm:p-3 border border-pastelPink/50 shadow-pastel hover:shadow-pastelHover hover:-translate-y-1 transition-all duration-300 animate-fadeInUp flex flex-col justify-between">
+          <div class="rounded-xl sm:rounded-[1.35rem] overflow-hidden relative">
+            ${buildArtworkHTML(item, "aspect-[4/3]")}
+            <span class="absolute top-2 left-2 sm:top-3 sm:left-3 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-white/90 backdrop-blur-sm text-[10px] sm:text-[11px] font-extrabold text-roseWarm shadow-sm line-clamp-1 max-w-[85%]">
               ${item.category}
             </span>
-            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-berryDark/65 text-[11px] font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity">
+            <span class="hidden sm:inline-block absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-berryDark/65 text-[11px] font-bold text-white opacity-0 group-hover:opacity-100 transition-opacity">
               🔍 Xem lớn
             </span>
           </div>
-          <div class="pt-3.5 px-1.5 pb-1 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-display font-bold text-base text-cocoa group-hover:text-roseWarm transition-colors line-clamp-1">
+          <div class="pt-2.5 sm:pt-3.5 px-1 sm:px-1.5 pb-1 space-y-1">
+            <div class="flex items-center justify-between gap-1.5">
+              <h3 class="font-display font-bold text-xs sm:text-base text-cocoa group-hover:text-roseWarm transition-colors line-clamp-1">
                 ${item.title}
               </h3>
-              <span class="text-[11px] font-bold text-cocoaLight shrink-0">${item.date}</span>
+              <span class="hidden sm:inline text-[11px] font-bold text-cocoaLight shrink-0">${item.date}</span>
             </div>
-            <p class="text-xs text-cocoaLight line-clamp-2 leading-relaxed min-h-[2.4rem]">
+            <p class="text-[11px] sm:text-xs text-cocoaLight line-clamp-2 leading-relaxed min-h-[2rem] sm:min-h-[2.4rem]">
               ${item.caption}
             </p>
           </div>
@@ -463,7 +652,6 @@ function renderGallery() {
     });
   }
 
-  // Render cụm nút phân trang nằm ngay dưới ảnh cuối cùng
   if (paginationEl) {
     const isFirst = state.galleryPage <= 1;
     const isLast = state.galleryPage >= totalPages;
@@ -562,7 +750,7 @@ function updateLightboxView() {
   document.getElementById("lightbox-caption").textContent = item.caption || "";
 }
 
-// ==================== LỊCH SÁNG ĐÈN & CHI TIẾT SỰ KIỆN ====================
+// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB ====================
 function renderGlowingCalendar({ containerId, titleId, year, month, dataMap, selectedKey, onSelect, prefixTitle = "" }) {
   const grid = document.getElementById(containerId);
   const title = document.getElementById(titleId);
@@ -634,7 +822,7 @@ function renderEventsSection() {
 
   if (quickPills) {
     if (monthEventKeys.length === 0) {
-      quickPills.innerHTML = `<span class="text-xs text-white/45 italic">Tháng này hiện chưa có sự kiện nào được cập nhật.</span>`;
+      quickPills.innerHTML = `<span class="text-xs text-white/45 italic">Tháng này chưa có lịch sự kiện nào được ghi nhận.</span>`;
     } else {
       quickPills.innerHTML = monthEventKeys.map(k => {
         const ev = EVENTS_DATA[k];
@@ -774,7 +962,7 @@ function renderEventDetailPanel() {
       ` : `
         <div class="rounded-2xl bg-blushSoft/55 border border-dashed border-pastelPink px-4 py-3 text-xs font-semibold text-cocoaLight flex items-center gap-2">
           <span>🎀</span>
-          <span>Sự kiện sắp diễn ra — Khung lướt ảnh kỷ niệm sẽ tự động xuất hiện sau khi sự kiện kết thúc nhé!</span>
+          <span>Khung lướt ảnh kỷ niệm sự kiện có thể bổ sung trực tiếp qua Supabase hoặc file api.js nhé!</span>
         </div>
       `}
     </div>
@@ -802,7 +990,88 @@ function renderEventDetailPanel() {
   }
 }
 
-// ==================== TIKTOK LIVE (2 CHẾ ĐỘ ĐỒNG BỘ TỪ SUPABASE) & LỊCH SỬ LIVE ====================
+// Kho 15 Sự kiện, Trailer & Job (Lọc danh mục + Năm)
+const MEDIA_CATEGORIES = ["Tất cả", "Offline & Watch Party", "Trailer & Media", "Gameshow & Talkshow", "Chiến dịch/Job"];
+
+function renderMediaActivities() {
+  const pillsEl = document.getElementById("media-category-pills");
+  const gridEl = document.getElementById("media-activities-grid");
+
+  if (pillsEl) {
+    pillsEl.innerHTML = MEDIA_CATEGORIES.map(cat => {
+      const active = state.mediaCategory === cat;
+      return `
+        <button type="button" data-media-cat="${cat}"
+          class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all border ${
+            active
+              ? "bg-roseWarm text-white border-roseWarm shadow-pastel"
+              : "bg-white text-cocoa border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
+          }">
+          ${cat}
+        </button>
+      `;
+    }).join("");
+
+    pillsEl.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mediaCategory = btn.dataset.mediaCat;
+        renderMediaActivities();
+      });
+    });
+  }
+
+  const filtered = MEDIA_EVENTS_DATA.filter(item => {
+    if (state.mediaCategory !== "Tất cả" && item.category !== state.mediaCategory) return false;
+    if (state.mediaYear !== "Tất cả" && item.year !== state.mediaYear) return false;
+    return true;
+  });
+
+  if (gridEl) {
+    if (filtered.length === 0) {
+      gridEl.innerHTML = `
+        <div class="col-span-full rounded-3xl bg-white border border-pastelPink/50 p-8 text-center space-y-2">
+          <div class="text-2xl">🎬</div>
+          <p class="text-sm font-bold text-cocoa">Chưa có hoạt động nào trong danh mục và năm này.</p>
+        </div>
+      `;
+      return;
+    }
+
+    gridEl.innerHTML = filtered.map(item => `
+      <article class="group rounded-[1.6rem] bg-white border border-pastelPink/50 shadow-pastel hover:shadow-pastelHover transition-all p-3 flex flex-row md:flex-col gap-3 items-center md:items-stretch">
+        <!-- Thumbnail 16:9 đồng nhất (bên trái gọn trên mobile, phía trên trên laptop) -->
+        <div class="w-28 sm:w-36 md:w-full shrink-0 rounded-2xl overflow-hidden relative">
+          ${buildArtworkHTML(item, "aspect-[16/9]")}
+          <span class="hidden md:inline-block absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-extrabold text-roseWarm shadow-sm">
+            ${item.category}
+          </span>
+        </div>
+
+        <!-- Thông tin thẻ (giới hạn tiêu đề 2 dòng chống lệch chiều cao) -->
+        <div class="flex-1 flex flex-col justify-between space-y-1.5 min-w-0 md:px-1 md:pb-1">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-cocoaLight">
+              <span class="text-roseWarm">📅 ${item.date}</span>
+              <span class="md:hidden px-2 py-0.5 rounded-full bg-blushSoft text-roseDeep text-[10px] font-extrabold">${item.category}</span>
+            </div>
+            <h3 class="font-display font-bold text-sm sm:text-base text-cocoa leading-snug line-clamp-2 md:min-h-[2.75rem]">
+              ${item.title}
+            </h3>
+            <p class="text-xs text-cocoaLight leading-relaxed line-clamp-2 md:line-clamp-3">
+              ${item.role}
+            </p>
+          </div>
+
+          <div class="pt-1.5 border-t border-pastelPink/30 text-[11px] font-bold text-roseWarm truncate">
+            📍 ${item.location}
+          </div>
+        </div>
+      </article>
+    `).join("");
+  }
+}
+
+// ==================== 6. TIKTOK LIVE (2 CHẾ ĐỘ SUPABASE) & LỊCH SỬ LIVE ====================
 function renderTikTokLiveSection() {
   const rawHandle = (TIKTOK_PROFILE_DATA.handle || "@shizukamoctinh").trim();
   const cleanHandle = rawHandle.startsWith("@") ? rawHandle : `@${rawHandle}`;
@@ -1043,7 +1312,6 @@ function renderLiveDetailPanel() {
 
 // ==================== SỰ KIỆN TƯƠNG TÁC ====================
 function initInteractions() {
-  // Gắn sự kiện chuyển Tab cho tất cả nút trên Navbar, Logo và Menu Mobile
   document.querySelectorAll("[data-tab-target]").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.preventDefault();
@@ -1051,13 +1319,11 @@ function initInteractions() {
     });
   });
 
-  // Hỗ trợ nút Back / Forward của trình duyệt
   window.addEventListener("hashchange", () => {
     const hashTab = window.location.hash.replace("#", "");
     switchTab(hashTab || "ho-so", false);
   });
 
-  // Menu Mobile: bấm 3 gạch để mở/đóng, bấm ra ngoài tự đóng
   const mobileBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
   if (mobileBtn && mobileMenu) {
@@ -1072,6 +1338,11 @@ function initInteractions() {
       }
     });
   }
+
+  document.getElementById("media-year-select")?.addEventListener("change", (e) => {
+    state.mediaYear = e.target.value;
+    renderMediaActivities();
+  });
 
   document.getElementById("event-prev-month")?.addEventListener("click", () => {
     state.eventMonth--;
@@ -1126,10 +1397,20 @@ window.addEventListener("DOMContentLoaded", async () => {
     if (typeof window.INITIAL_LIVE_STATE === "boolean") {
       state.isLiveDemo = window.INITIAL_LIVE_STATE;
     }
+
+    // Tự động chọn sự kiện mới nhất trên Lịch Sự Kiện
     const eventKeys = Object.keys(EVENTS_DATA).sort();
-    if (eventKeys.length > 0 && !EVENTS_DATA[state.selectedEventDate]) {
-      state.selectedEventDate = eventKeys[0];
+    if (eventKeys.length > 0) {
+      const latestEventKey = eventKeys[eventKeys.length - 1];
+      state.selectedEventDate = latestEventKey;
+      const [ey, em] = latestEventKey.split("-").map(Number);
+      if (ey && em) {
+        state.eventYear = ey;
+        state.eventMonth = em - 1;
+      }
     }
+
+    // Tự động chọn buổi live mới nhất trên Lịch sử Live
     const liveKeys = Object.keys(LIVE_HISTORY_DATA).sort();
     if (liveKeys.length > 0) {
       const latestLiveKey = liveKeys[liveKeys.length - 1];
@@ -1143,12 +1424,13 @@ window.addEventListener("DOMContentLoaded", async () => {
 
     renderProfile();
     renderAchievements();
+    renderMatchHistory();
     renderGallery();
     renderEventsSection();
+    renderMediaActivities();
     renderTikTokLiveSection();
     initInteractions();
 
-    // Mở đúng tab theo link URL (nếu có), mặc định là Hồ sơ
     const initialHash = window.location.hash.replace("#", "");
     switchTab(VALID_TABS.includes(initialHash) ? initialHash : "ho-so", false);
   } catch (err) {
