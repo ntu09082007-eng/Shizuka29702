@@ -70,93 +70,49 @@ function showToast(message) {
   }, 2800);
 }
 
-// ==================== BỘ PHÂN TRANG THÔNG MINH (1 2 … 6 | 1 … 4 5 6 … 16) ====================
-function buildSmartPageTokens(currentPage, totalPages) {
-  if (totalPages <= 4) {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
-  }
-
-  const start = Math.max(1, currentPage - 1);
-  const end = Math.min(totalPages, currentPage + 1);
-  const tokens = [];
-
-  // Luôn ghim trang 1 ở đầu
-  if (start > 1) {
-    tokens.push(1);
-    if (start > 2) tokens.push("...");
-  }
-
-  // Trang đang mở nằm giữa trang trước và trang sau
-  for (let p = start; p <= end; p++) {
-    tokens.push(p);
-  }
-
-  // Luôn ghim trang cuối cùng ở đuôi
-  if (end < totalPages) {
-    if (end < totalPages - 1) tokens.push("...");
-    tokens.push(totalPages);
-  }
-
-  return tokens;
-}
-
+// ==================== BỘ PHÂN TRANG TỐI GIẢN "COMPACT PILL" (← Trang 4 / 6 →) ====================
 function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, onPageChange }) {
   if (!containerEl) return;
 
   const isFirst = currentPage <= 1;
   const isLast = currentPage >= totalPages;
-  const tokens = buildSmartPageTokens(currentPage, totalPages);
-
-  const tokensHTML = tokens.map(token => {
-    if (token === "...") {
-      return `<span class="px-0.5 sm:px-1 text-xs sm:text-sm font-extrabold text-cocoaLight select-none">…</span>`;
-    }
-    const isCurrent = token === currentPage;
-    return `
-      <button type="button" data-${prefix}-page="${token}"
-        class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-full font-display font-bold text-xs sm:text-sm transition-colors ${
-          isCurrent
-            ? "bg-roseWarm text-white shadow-sm"
-            : "bg-white text-cocoa border border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
-        }">
-        ${token}
-      </button>
-    `;
-  }).join("");
+  const canJump = totalPages > 1;
 
   containerEl.innerHTML = `
-    <div class="flex flex-col items-center gap-1.5">
-      <div class="inline-flex flex-nowrap items-center gap-1 sm:gap-2 bg-white/95 px-2.5 sm:px-4 py-2 rounded-full border border-pastelPink/60 shadow-sm max-w-full">
-        <button id="${prefix}-page-prev" type="button" aria-label="Trang trước" ${isFirst ? "disabled" : ""}
-          class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm sm:text-base transition-colors shadow-sm ${
-            isFirst
-              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
-              : "bg-blushSoft hover:bg-pastelPink/60 text-roseWarm cursor-pointer"
-          }">
-          ←
-        </button>
+    <div class="inline-flex items-center gap-3 sm:gap-4 bg-white/95 px-2.5 sm:px-3 py-2 rounded-full border border-pastelPink/60 shadow-sm select-none">
+      <button id="${prefix}-page-prev" type="button" aria-label="Trang trước" ${isFirst ? "disabled" : ""}
+        class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
+          isFirst
+            ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
+            : "bg-blushSoft hover:bg-pastelPink/60 text-roseWarm cursor-pointer hover:scale-105"
+        }">
+        ←
+      </button>
 
-        <div class="flex flex-nowrap items-center gap-1 sm:gap-1.5 px-0.5">
-          ${tokensHTML}
-        </div>
-
-        <span class="hidden sm:inline whitespace-nowrap text-xs font-extrabold text-cocoaLight px-1.5">
-          Trang <strong class="text-roseWarm">${currentPage}</strong> / ${totalPages}
+      <div class="flex items-center gap-1.5 px-1 text-xs sm:text-sm font-extrabold text-cocoaLight whitespace-nowrap">
+        <span>Trang</span>
+        <span id="${prefix}-page-jump-wrap" class="inline-flex items-center">
+          ${canJump ? `
+            <button id="${prefix}-page-jump-btn" type="button" title="Bấm để nhập số trang muốn nhảy tới"
+              class="min-w-[1.8rem] px-2 py-0.5 rounded-lg bg-blushSoft hover:bg-pastelPink/60 text-roseWarm font-display font-extrabold text-sm transition-colors cursor-pointer">
+              ${currentPage}
+            </button>
+          ` : `
+            <strong class="text-roseWarm font-display text-sm px-0.5">${currentPage}</strong>
+          `}
         </span>
-
-        <button id="${prefix}-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
-          class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm sm:text-base transition-colors shadow-sm ${
-            isLast
-              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
-              : "bg-roseWarm hover:bg-roseDeep text-white cursor-pointer"
-          }">
-          →
-        </button>
+        <span>/</span>
+        <span class="text-cocoa">${totalPages}</span>
       </div>
 
-      <span class="sm:hidden text-[11px] font-extrabold text-cocoaLight whitespace-nowrap">
-        Trang <strong class="text-roseWarm">${currentPage}</strong> / ${totalPages}
-      </span>
+      <button id="${prefix}-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
+        class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
+          isLast
+            ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
+            : "bg-roseWarm hover:bg-roseDeep text-white cursor-pointer hover:scale-105"
+        }">
+        →
+      </button>
     </div>
   `;
 
@@ -168,12 +124,51 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
     if (currentPage < totalPages) onPageChange(currentPage + 1);
   });
 
-  containerEl.querySelectorAll(`[data-${prefix}-page]`).forEach(btn => {
-    btn.addEventListener("click", () => {
-      const targetPage = Number(btn.getAttribute(`data-${prefix}-page`));
-      if (targetPage !== currentPage) onPageChange(targetPage);
+  // Bấm trực tiếp vào số trang hiện tại để mở ô gõ số nhảy trang
+  const jumpBtn = document.getElementById(`${prefix}-page-jump-btn`);
+  const jumpWrap = document.getElementById(`${prefix}-page-jump-wrap`);
+  if (jumpBtn && jumpWrap) {
+    jumpBtn.addEventListener("click", () => {
+      jumpWrap.innerHTML = `
+        <input id="${prefix}-page-jump-input" type="number" inputmode="numeric" min="1" max="${totalPages}" value="${currentPage}"
+          aria-label="Nhập số trang"
+          class="w-12 text-center px-1.5 py-0.5 rounded-lg border-2 border-roseWarm bg-white text-roseWarm font-display font-extrabold text-sm focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+      `;
+
+      const input = document.getElementById(`${prefix}-page-jump-input`);
+      if (!input) return;
+      input.focus();
+      input.select();
+
+      let done = false;
+      const commitJump = (shouldJump) => {
+        if (done) return;
+        done = true;
+
+        const parsed = parseInt(input.value, 10);
+        if (shouldJump && !Number.isNaN(parsed)) {
+          const clamped = Math.min(totalPages, Math.max(1, parsed));
+          if (clamped !== currentPage) {
+            onPageChange(clamped);
+            return;
+          }
+        }
+        renderSmartPagination({ containerEl, currentPage, totalPages, prefix, onPageChange });
+      };
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitJump(true);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          commitJump(false);
+        }
+      });
+
+      input.addEventListener("blur", () => commitJump(true));
     });
-  });
+  }
 }
 
 // Đưa khung nhìn điện thoại về ngay đầu danh sách trong 1 khung hình duy nhất (hết hẳn hiện tượng giật Safari)
