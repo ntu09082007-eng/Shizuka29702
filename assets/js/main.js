@@ -2,7 +2,8 @@
    LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO FORSHI (6 TAB ĐỘC LẬP + DỮ LIỆU THẬT)
    ========================================================================= */
 
-const GALLERY_PAGE_SIZE = 6; // Cố định 6 ảnh / 1 trang (2x3 mobile, 3x2 laptop)
+const GALLERY_PAGE_SIZE = 6; // Thư viện ảnh: 6 ảnh / 1 trang (2x3 mobile, 3x2 laptop)
+const MEDIA_PAGE_SIZE = 6;   // Sự kiện, Trailer & Job: 6 thẻ / 1 trang (2 hàng x 3 cột trên laptop)
 const VALID_TABS = ["ho-so", "thanh-tich", "thu-vien", "su-kien", "tiktok-live", "am-nhac"];
 
 const state = {
@@ -10,10 +11,11 @@ const state = {
   matchTournament: "Tất cả",
   matchOnlyPlayoffs: false,
   matchOnlyMvp: false,
-  matchPage: 1, // Trang hiện tại của Lịch sử thi đấu (5 trận/trang mobile, 10 trận/trang PC)
+  matchPage: 1, // Lịch sử thi đấu (5 trận/trang mobile, 10 trận/trang PC)
   expandedMatchId: null,
   mediaCategory: "Tất cả",
   mediaYear: "Tất cả",
+  mediaPage: 1, // Sự kiện Offline, Trailer & Job (6 thẻ/trang)
   galleryFilter: "Tất cả",
   galleryPage: 1,
   eventYear: 2026,
@@ -96,6 +98,9 @@ function switchTab(tabId, updateHistory = true) {
   }
   if (targetTab === "thanh-tich") {
     syncDesktopMatchLock();
+  }
+  if (targetTab === "su-kien") {
+    syncDesktopMediaLock();
   }
 }
 
@@ -338,7 +343,6 @@ function isDesktopViewport() {
   return window.innerWidth >= 1024;
 }
 
-// Laptop/PC (>= 1024px): 2 cột x 5 hàng = 10 trận/trang; Điện thoại (< 1024px): 1 cột x 5 hàng = 5 trận/trang
 function getMatchPageSize() {
   return isDesktopViewport() ? 10 : 5;
 }
@@ -386,7 +390,7 @@ function changeMatchPage(newPage) {
   }
 
   state.matchPage = newPage;
-  state.expandedMatchId = null; // Thu gọn thẻ đang mở khi sang trang mới
+  state.expandedMatchId = null;
   renderMatchHistory();
 
   if (desktop) {
@@ -406,7 +410,6 @@ function renderMatchHistory() {
   const listEl = document.getElementById("match-history-list");
   const paginationEl = document.getElementById("match-pagination");
 
-  // Tầng 1: Tabs giải đấu
   if (tabsEl) {
     tabsEl.innerHTML = MATCH_TOURNAMENT_TABS.map(t => {
       const active = state.matchTournament === t;
@@ -434,7 +437,6 @@ function renderMatchHistory() {
     });
   }
 
-  // Tầng 2: Chips lọc nhanh
   if (chipsEl) {
     chipsEl.innerHTML = `
       <span class="text-xs font-bold text-cocoaLight mr-1">Lọc nhanh:</span>
@@ -516,7 +518,6 @@ function renderMatchHistory() {
           <button type="button" data-match-toggle="${m.id}"
             class="w-full text-left p-4 hover:bg-blush/50 transition-colors space-y-2">
 
-            <!-- Hàng 1: Ngày giờ + Tên giải | Nút mở rộng Đội hình -->
             <div class="flex items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                 <span class="text-[11px] font-extrabold text-roseWarm bg-blushSoft px-2.5 py-0.5 rounded-full shrink-0">
@@ -530,7 +531,6 @@ function renderMatchHistory() {
               </span>
             </div>
 
-            <!-- Hàng 2: Vòng đấu & Badge MVP (nếu có) -->
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="text-[11px] font-bold text-cocoaLight">${m.stage}</span>
               ${m.mvpBadge ? `
@@ -540,7 +540,6 @@ function renderMatchHistory() {
               ` : ""}
             </div>
 
-            <!-- Hàng 3: Tỷ số & Đối thủ -->
             <div class="font-display font-bold text-sm sm:text-base text-cocoa flex items-center gap-2 flex-wrap pt-0.5">
               <span class="text-roseDeep">${m.team}</span>
               <span class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-extrabold border ${scoreStyle}">${m.score}</span>
@@ -548,7 +547,6 @@ function renderMatchHistory() {
             </div>
           </button>
 
-          <!-- Nội dung Accordion mở rộng tại chỗ -->
           ${isOpen ? `
             <div class="px-4 pb-4 pt-2.5 border-t border-pastelPink/35 bg-blush/55 space-y-2 text-xs sm:text-sm animate-fadeInUp">
               <div class="flex items-start gap-2">
@@ -580,7 +578,6 @@ function renderMatchHistory() {
     });
   }
 
-  // Render cụm phân trang (y hệt phong cách Thư viện ảnh)
   if (paginationEl) {
     const isFirst = state.matchPage <= 1;
     const isLast = state.matchPage >= totalPages;
@@ -661,6 +658,7 @@ function isDesktopGallery() {
 }
 
 let lockedGridMinHeight = 0;
+let lockedMediaGridMinHeight = 0;
 let lastViewportWidth = window.innerWidth;
 let lastWasDesktop = isDesktopViewport();
 
@@ -708,6 +706,15 @@ window.addEventListener("resize", () => {
       lockedMatchGridMinHeight = 0;
       matchList.style.minHeight = "";
       renderMatchHistory();
+    }
+
+    const mediaGrid = document.getElementById("media-activities-grid");
+    if (mediaGrid) {
+      lockedMediaGridMinHeight = 0;
+      mediaGrid.style.minHeight = "";
+      if (state.activeTab === "su-kien") {
+        syncDesktopMediaLock();
+      }
     }
   }
 });
@@ -915,7 +922,7 @@ function updateLightboxView() {
   document.getElementById("lightbox-caption").textContent = item.caption || "";
 }
 
-// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB ====================
+// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB (2 HÀNG x 3 CỘT · 6 THẺ/TRANG) ====================
 function renderGlowingCalendar({ containerId, titleId, year, month, dataMap, selectedKey, onSelect, prefixTitle = "" }) {
   const grid = document.getElementById(containerId);
   const title = document.getElementById(titleId);
@@ -1155,12 +1162,64 @@ function renderEventDetailPanel() {
   }
 }
 
-// Kho 15 Sự kiện, Trailer & Job (Lọc danh mục + Năm)
+// Kho 15 Sự kiện, Trailer & Job (Lọc danh mục + Năm + Phân trang 6 thẻ/trang)
 const MEDIA_CATEGORIES = ["Tất cả", "Offline & Watch Party", "Trailer & Media", "Gameshow & Talkshow", "Chiến dịch/Job"];
+
+function getFilteredMediaActivities() {
+  return MEDIA_EVENTS_DATA.filter(item => {
+    if (state.mediaCategory !== "Tất cả" && item.category !== state.mediaCategory) return false;
+    if (state.mediaYear !== "Tất cả" && item.year !== state.mediaYear) return false;
+    return true;
+  });
+}
+
+function syncDesktopMediaLock() {
+  const gridEl = document.getElementById("media-activities-grid");
+  if (!gridEl) return;
+
+  const totalPages = Math.max(1, Math.ceil(getFilteredMediaActivities().length / MEDIA_PAGE_SIZE));
+
+  if (!isDesktopViewport() || totalPages <= 1) {
+    gridEl.style.minHeight = "";
+    return;
+  }
+
+  requestAnimationFrame(() => {
+    if (gridEl.children.length === MEDIA_PAGE_SIZE && gridEl.offsetHeight > 0) {
+      lockedMediaGridMinHeight = gridEl.offsetHeight;
+    }
+    if (lockedMediaGridMinHeight > 0) {
+      gridEl.style.minHeight = `${lockedMediaGridMinHeight}px`;
+    }
+  });
+}
+
+function changeMediaPage(newPage) {
+  const gridEl = document.getElementById("media-activities-grid");
+  const desktop = isDesktopViewport();
+
+  if (desktop && gridEl && gridEl.children.length === MEDIA_PAGE_SIZE && gridEl.offsetHeight > 0) {
+    lockedMediaGridMinHeight = gridEl.offsetHeight;
+  }
+
+  state.mediaPage = newPage;
+  renderMediaActivities();
+
+  if (desktop) {
+    if (gridEl && lockedMediaGridMinHeight > 0) {
+      gridEl.style.minHeight = `${lockedMediaGridMinHeight}px`;
+    }
+  } else if (gridEl) {
+    gridEl.style.minHeight = "";
+    const targetY = gridEl.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+  }
+}
 
 function renderMediaActivities() {
   const pillsEl = document.getElementById("media-category-pills");
   const gridEl = document.getElementById("media-activities-grid");
+  const paginationEl = document.getElementById("media-pagination");
 
   if (pillsEl) {
     pillsEl.innerHTML = MEDIA_CATEGORIES.map(cat => {
@@ -1180,30 +1239,39 @@ function renderMediaActivities() {
     pillsEl.querySelectorAll("button").forEach(btn => {
       btn.addEventListener("click", () => {
         state.mediaCategory = btn.dataset.mediaCat;
+        state.mediaPage = 1;
+        lockedMediaGridMinHeight = 0;
+        if (gridEl) gridEl.style.minHeight = "";
         renderMediaActivities();
       });
     });
   }
 
-  const filtered = MEDIA_EVENTS_DATA.filter(item => {
-    if (state.mediaCategory !== "Tất cả" && item.category !== state.mediaCategory) return false;
-    if (state.mediaYear !== "Tất cả" && item.year !== state.mediaYear) return false;
-    return true;
-  });
+  const filtered = getFilteredMediaActivities();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / MEDIA_PAGE_SIZE));
+  if (state.mediaPage > totalPages) state.mediaPage = totalPages;
+  if (state.mediaPage < 1) state.mediaPage = 1;
+
+  const startIndex = (state.mediaPage - 1) * MEDIA_PAGE_SIZE;
+  const pageItems = filtered.slice(startIndex, startIndex + MEDIA_PAGE_SIZE);
 
   if (gridEl) {
     if (filtered.length === 0) {
+      gridEl.style.minHeight = "";
       gridEl.innerHTML = `
         <div class="col-span-full rounded-3xl bg-white border border-pastelPink/50 p-8 text-center space-y-2">
           <div class="text-2xl">🎬</div>
           <p class="text-sm font-bold text-cocoa">Chưa có hoạt động nào trong danh mục và năm này.</p>
         </div>
       `;
+      if (paginationEl) paginationEl.innerHTML = "";
       return;
     }
 
-    gridEl.innerHTML = filtered.map(item => `
-      <article class="group rounded-[1.6rem] bg-white border border-pastelPink/50 shadow-pastel hover:shadow-pastelHover transition-all p-3 flex flex-row md:flex-col gap-3 items-center md:items-stretch">
+    gridEl.classList.add("content-start", "items-start");
+
+    gridEl.innerHTML = pageItems.map(item => `
+      <article class="group rounded-[1.6rem] bg-white border border-pastelPink/50 shadow-pastel hover:shadow-pastelHover transition-all p-3 flex flex-row md:flex-col gap-3 items-center md:items-stretch animate-fadeInUp">
         <div class="w-28 sm:w-36 md:w-full shrink-0 rounded-2xl overflow-hidden relative">
           ${buildArtworkHTML(item, "aspect-[16/9]")}
           <span class="hidden md:inline-block absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-extrabold text-roseWarm shadow-sm">
@@ -1220,7 +1288,7 @@ function renderMediaActivities() {
             <h3 class="font-display font-bold text-sm sm:text-base text-cocoa leading-snug line-clamp-2 md:min-h-[2.75rem]">
               ${item.title}
             </h3>
-            <p class="text-xs text-cocoaLight leading-relaxed line-clamp-2 md:line-clamp-3">
+            <p class="text-xs text-cocoaLight leading-relaxed line-clamp-2 md:line-clamp-3 md:min-h-[3.75rem]">
               ${item.role}
             </p>
           </div>
@@ -1231,6 +1299,80 @@ function renderMediaActivities() {
         </div>
       </article>
     `).join("");
+
+    syncDesktopMediaLock();
+  }
+
+  // Cụm nút phân trang y hệt Thư viện ảnh
+  if (paginationEl) {
+    const isFirst = state.mediaPage <= 1;
+    const isLast = state.mediaPage >= totalPages;
+
+    const pageNumbersHTML = Array.from({ length: totalPages }, (_, i) => {
+      const p = i + 1;
+      const isCurrent = p === state.mediaPage;
+      return `
+        <button type="button" data-media-page="${p}"
+          class="w-9 h-9 rounded-full font-display font-bold text-xs sm:text-sm transition-all ${
+            isCurrent
+              ? "bg-roseWarm text-white shadow-sm scale-105"
+              : "bg-white text-cocoa border border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
+          }">
+          ${p}
+        </button>
+      `;
+    }).join("");
+
+    paginationEl.innerHTML = `
+      <div class="inline-flex items-center gap-2.5 bg-white/95 px-4 py-2 rounded-full border border-pastelPink/60 shadow-sm">
+        <button id="media-page-prev" type="button" aria-label="Trang trước" ${isFirst ? "disabled" : ""}
+          class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
+            isFirst
+              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
+              : "bg-blushSoft hover:bg-pastelPink/60 text-roseWarm cursor-pointer hover:scale-105"
+          }">
+          ←
+        </button>
+
+        <div class="flex items-center gap-1.5 px-1">
+          ${pageNumbersHTML}
+        </div>
+
+        <span class="text-xs font-extrabold text-cocoaLight px-1.5">
+          Trang <strong class="text-roseWarm">${state.mediaPage}</strong> / ${totalPages}
+        </span>
+
+        <button id="media-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
+          class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
+            isLast
+              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
+              : "bg-roseWarm hover:bg-roseDeep text-white cursor-pointer hover:scale-105"
+          }">
+          →
+        </button>
+      </div>
+    `;
+
+    document.getElementById("media-page-prev")?.addEventListener("click", () => {
+      if (state.mediaPage > 1) {
+        changeMediaPage(state.mediaPage - 1);
+      }
+    });
+
+    document.getElementById("media-page-next")?.addEventListener("click", () => {
+      if (state.mediaPage < totalPages) {
+        changeMediaPage(state.mediaPage + 1);
+      }
+    });
+
+    paginationEl.querySelectorAll("[data-media-page]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetPage = Number(btn.dataset.mediaPage);
+        if (targetPage !== state.mediaPage) {
+          changeMediaPage(targetPage);
+        }
+      });
+    });
   }
 }
 
@@ -1504,6 +1646,10 @@ function initInteractions() {
 
   document.getElementById("media-year-select")?.addEventListener("change", (e) => {
     state.mediaYear = e.target.value;
+    state.mediaPage = 1;
+    lockedMediaGridMinHeight = 0;
+    const gridEl = document.getElementById("media-activities-grid");
+    if (gridEl) gridEl.style.minHeight = "";
     renderMediaActivities();
   });
 
