@@ -2,8 +2,9 @@
    LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO FORSHI (6 TAB ĐỘC LẬP + DỮ LIỆU THẬT)
    ========================================================================= */
 
+const MATCH_PAGE_SIZE = 5;   // Lịch sử thi đấu: 1 cột x 5 hàng (cả Laptop & Điện thoại)
 const GALLERY_PAGE_SIZE = 6; // Thư viện ảnh: 6 ảnh / 1 trang (2x3 mobile, 3x2 laptop)
-const MEDIA_PAGE_SIZE = 6;   // Sự kiện, Trailer & Job: 6 thẻ / 1 trang (2 hàng x 3 cột trên laptop)
+const MEDIA_PAGE_SIZE = 6;   // Sự kiện, Trailer & Job: 6 thẻ / 1 trang (2 hàng x 3 cột laptop)
 const VALID_TABS = ["ho-so", "thanh-tich", "thu-vien", "su-kien", "tiktok-live", "am-nhac"];
 
 const state = {
@@ -11,11 +12,11 @@ const state = {
   matchTournament: "Tất cả",
   matchOnlyPlayoffs: false,
   matchOnlyMvp: false,
-  matchPage: 1, // Lịch sử thi đấu (5 trận/trang mobile, 10 trận/trang PC)
+  matchPage: 1,
   expandedMatchId: null,
   mediaCategory: "Tất cả",
   mediaYear: "Tất cả",
-  mediaPage: 1, // Sự kiện Offline, Trailer & Job (6 thẻ/trang)
+  mediaPage: 1,
   galleryFilter: "Tất cả",
   galleryPage: 1,
   eventYear: 2026,
@@ -48,6 +49,106 @@ function showToast(message) {
     box.classList.add("hidden");
     box.classList.remove("flex");
   }, 2800);
+}
+
+// ==================== BỘ PHÂN TRANG THÔNG MINH (1 2 … N | 4 5 6 … 16) ====================
+function buildSmartPageTokens(currentPage, totalPages) {
+  if (totalPages <= 3) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const start = Math.max(1, currentPage - 1);
+  const end = Math.min(totalPages, currentPage + 1);
+  const tokens = [];
+
+  for (let p = start; p <= end; p++) {
+    tokens.push(p);
+  }
+
+  if (end < totalPages - 1) {
+    tokens.push("...");
+  }
+  if (end < totalPages) {
+    tokens.push(totalPages);
+  }
+
+  return tokens;
+}
+
+function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, onPageChange }) {
+  if (!containerEl) return;
+
+  const isFirst = currentPage <= 1;
+  const isLast = currentPage >= totalPages;
+  const tokens = buildSmartPageTokens(currentPage, totalPages);
+
+  const tokensHTML = tokens.map(token => {
+    if (token === "...") {
+      return `<span class="px-1 text-xs sm:text-sm font-extrabold text-cocoaLight select-none">…</span>`;
+    }
+    const isCurrent = token === currentPage;
+    return `
+      <button type="button" data-${prefix}-page="${token}"
+        class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full font-display font-bold text-xs sm:text-sm transition-all ${
+          isCurrent
+            ? "bg-roseWarm text-white shadow-sm scale-105"
+            : "bg-white text-cocoa border border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
+        }">
+        ${token}
+      </button>
+    `;
+  }).join("");
+
+  containerEl.innerHTML = `
+    <div class="flex flex-col items-center gap-1.5">
+      <div class="inline-flex flex-nowrap items-center gap-1.5 sm:gap-2.5 bg-white/95 px-3 sm:px-4 py-2 rounded-full border border-pastelPink/60 shadow-sm max-w-full">
+        <button id="${prefix}-page-prev" type="button" aria-label="Trang trước" ${isFirst ? "disabled" : ""}
+          class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm sm:text-base transition-all shadow-sm ${
+            isFirst
+              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
+              : "bg-blushSoft hover:bg-pastelPink/60 text-roseWarm cursor-pointer hover:scale-105"
+          }">
+          ←
+        </button>
+
+        <div class="flex flex-nowrap items-center gap-1 sm:gap-1.5 px-0.5 sm:px-1">
+          ${tokensHTML}
+        </div>
+
+        <span class="hidden sm:inline whitespace-nowrap text-xs font-extrabold text-cocoaLight px-1.5">
+          Trang <strong class="text-roseWarm">${currentPage}</strong> / ${totalPages}
+        </span>
+
+        <button id="${prefix}-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
+          class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 rounded-full flex items-center justify-center font-bold text-sm sm:text-base transition-all shadow-sm ${
+            isLast
+              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
+              : "bg-roseWarm hover:bg-roseDeep text-white cursor-pointer hover:scale-105"
+          }">
+          →
+        </button>
+      </div>
+
+      <span class="sm:hidden text-[11px] font-extrabold text-cocoaLight whitespace-nowrap">
+        Trang <strong class="text-roseWarm">${currentPage}</strong> / ${totalPages}
+      </span>
+    </div>
+  `;
+
+  document.getElementById(`${prefix}-page-prev`)?.addEventListener("click", () => {
+    if (currentPage > 1) onPageChange(currentPage - 1);
+  });
+
+  document.getElementById(`${prefix}-page-next`)?.addEventListener("click", () => {
+    if (currentPage < totalPages) onPageChange(currentPage + 1);
+  });
+
+  containerEl.querySelectorAll(`[data-${prefix}-page]`).forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetPage = Number(btn.getAttribute(`data-${prefix}-page`));
+      if (targetPage !== currentPage) onPageChange(targetPage);
+    });
+  });
 }
 
 // ==================== CHUYỂN ĐỔI 6 TRANG TAB RIÊNG BIỆT ====================
@@ -93,15 +194,9 @@ function switchTab(tabId, updateHistory = true) {
 
   window.scrollTo({ top: 0, behavior: "instant" });
 
-  if (targetTab === "thu-vien") {
-    syncDesktopGalleryLock();
-  }
-  if (targetTab === "thanh-tich") {
-    syncDesktopMatchLock();
-  }
-  if (targetTab === "su-kien") {
-    syncDesktopMediaLock();
-  }
+  if (targetTab === "thu-vien") syncDesktopGalleryLock();
+  if (targetTab === "thanh-tich") syncDesktopMatchLock();
+  if (targetTab === "su-kien") syncDesktopMediaLock();
 }
 
 // Minh họa SVG pastel đáng yêu làm khung ảnh mẫu (khi chưa dán imageUrl thật)
@@ -292,7 +387,6 @@ function renderAchievements() {
         <span class="absolute -left-[29px] sm:-left-[33px] top-1/2 -translate-y-1/2 w-5 h-5 rounded-full ${item.highlight ? 'bg-roseWarm ring-4 ring-pastelPink/60' : 'bg-pastelPink ring-4 ring-white'} shadow-sm"></span>
         <div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-5">
 
-          <!-- Cột thời gian cố định bên trái (Laptop) / Hàng trên (Mobile) -->
           <div class="flex items-center justify-between md:justify-start md:flex-col md:items-center md:w-28 shrink-0 gap-2 md:gap-1.5 md:border-r md:border-pastelPink/40 md:pr-4">
             <span class="font-display font-extrabold text-sm sm:text-base text-roseWarm">${item.dateLabel}</span>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold border ${tierStyle}">
@@ -300,7 +394,6 @@ function renderAchievements() {
             </span>
           </div>
 
-          <!-- Nội dung chính -->
           <div class="flex-1 space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${medalStyle}">
@@ -336,15 +429,11 @@ function renderAchievements() {
   }).join("");
 }
 
-// ==================== 3. RENDER LỊCH SỬ THI ĐẤU (1x5 MOBILE · 2x5 PC · PHÂN TRANG + ACCORDION) ====================
+// ==================== 3. RENDER LỊCH SỬ THI ĐẤU (1 CỘT x 5 HÀNG CẢ PC & MOBILE) ====================
 const MATCH_TOURNAMENT_TABS = ["Tất cả", "QOG Winter 2026", "APL 2026", "QOG Spring 2026", "VL SEA Games 33"];
 
 function isDesktopViewport() {
   return window.innerWidth >= 1024;
-}
-
-function getMatchPageSize() {
-  return isDesktopViewport() ? 10 : 5;
 }
 
 let lockedMatchGridMinHeight = 0;
@@ -362,8 +451,7 @@ function syncDesktopMatchLock() {
   const listEl = document.getElementById("match-history-list");
   if (!listEl) return;
 
-  const pageSize = getMatchPageSize();
-  const totalPages = Math.max(1, Math.ceil(getFilteredMatches().length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(getFilteredMatches().length / MATCH_PAGE_SIZE));
 
   if (!isDesktopViewport() || totalPages <= 1) {
     listEl.style.minHeight = "";
@@ -371,7 +459,7 @@ function syncDesktopMatchLock() {
   }
 
   requestAnimationFrame(() => {
-    if (listEl.children.length === pageSize && !state.expandedMatchId && listEl.offsetHeight > 0) {
+    if (listEl.children.length === MATCH_PAGE_SIZE && !state.expandedMatchId && listEl.offsetHeight > 0) {
       lockedMatchGridMinHeight = listEl.offsetHeight;
     }
     if (lockedMatchGridMinHeight > 0) {
@@ -383,9 +471,8 @@ function syncDesktopMatchLock() {
 function changeMatchPage(newPage) {
   const listEl = document.getElementById("match-history-list");
   const desktop = isDesktopViewport();
-  const pageSize = getMatchPageSize();
 
-  if (desktop && listEl && listEl.children.length === pageSize && !state.expandedMatchId && listEl.offsetHeight > 0) {
+  if (desktop && listEl && listEl.children.length === MATCH_PAGE_SIZE && !state.expandedMatchId && listEl.offsetHeight > 0) {
     lockedMatchGridMinHeight = listEl.offsetHeight;
   }
 
@@ -477,19 +564,18 @@ function renderMatchHistory() {
   }
 
   const filteredMatches = getFilteredMatches();
-  const pageSize = getMatchPageSize();
-  const totalPages = Math.max(1, Math.ceil(filteredMatches.length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(filteredMatches.length / MATCH_PAGE_SIZE));
   if (state.matchPage > totalPages) state.matchPage = totalPages;
   if (state.matchPage < 1) state.matchPage = 1;
 
-  const startIndex = (state.matchPage - 1) * pageSize;
-  const pageItems = filteredMatches.slice(startIndex, startIndex + pageSize);
+  const startIndex = (state.matchPage - 1) * MATCH_PAGE_SIZE;
+  const pageItems = filteredMatches.slice(startIndex, startIndex + MATCH_PAGE_SIZE);
 
   if (listEl) {
     if (filteredMatches.length === 0) {
       listEl.style.minHeight = "";
       listEl.innerHTML = `
-        <div class="col-span-full rounded-3xl bg-white border border-pastelPink/50 p-8 text-center space-y-2">
+        <div class="rounded-3xl bg-white border border-pastelPink/50 p-8 text-center space-y-2">
           <div class="text-2xl">🎀</div>
           <p class="text-sm font-bold text-cocoa">Không có trận đấu nào khớp với bộ lọc đang chọn.</p>
           <p class="text-xs text-cocoaLight">Bạn thử tắt bớt thẻ lọc nhanh hoặc chọn lại "Tất cả" nhé!</p>
@@ -516,39 +602,47 @@ function renderMatchHistory() {
       return `
         <div class="rounded-[1.5rem] bg-white border ${isOpen ? 'border-roseWarm/60 shadow-pastel' : 'border-pastelPink/50 shadow-sm'} overflow-hidden transition-all animate-fadeInUp">
           <button type="button" data-match-toggle="${m.id}"
-            class="w-full text-left p-4 hover:bg-blush/50 transition-colors space-y-2">
+            class="w-full text-left p-4 sm:px-5 sm:py-4 hover:bg-blush/50 transition-colors">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
 
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <span class="text-[11px] font-extrabold text-roseWarm bg-blushSoft px-2.5 py-0.5 rounded-full shrink-0">
+              <!-- Ngày giờ & Giải đấu -->
+              <div class="flex items-center justify-between md:flex-col md:items-start gap-1.5 md:w-48 shrink-0">
+                <span class="text-xs font-extrabold text-roseWarm bg-blushSoft px-2.5 py-1 rounded-full">
                   📅 ${m.date}${timeSuffix}
                 </span>
-                <span class="text-[11px] font-bold text-cocoaLight truncate">${m.tournamentKey}</span>
+                <span class="text-[11px] font-bold text-cocoaLight">${m.tournamentKey}</span>
               </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blushSoft text-roseWarm text-[11px] font-extrabold shrink-0">
-                <span>${isOpen ? "Thu gọn" : "Đội hình"}</span>
-                <span class="transition-transform ${isOpen ? 'rotate-180' : ''}">▾</span>
-              </span>
-            </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[11px] font-bold text-cocoaLight">${m.stage}</span>
-              ${m.mvpBadge ? `
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${m.shizukaMvp ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-blush text-cocoaLight border border-pastelPink/50'}">
-                  ${m.shizukaMvp ? '👑' : '✨'} ${m.mvpBadge}
-                </span>
-              ` : ""}
-            </div>
+              <!-- Vòng đấu & Tỷ số -->
+              <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <div class="text-[11px] font-bold text-cocoaLight">${m.stage}</div>
+                  <div class="font-display font-bold text-sm sm:text-base text-cocoa flex items-center gap-2 flex-wrap">
+                    <span class="text-roseDeep">${m.team}</span>
+                    <span class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-extrabold border ${scoreStyle}">${m.score}</span>
+                    <span>${m.opponent}</span>
+                  </div>
+                </div>
 
-            <div class="font-display font-bold text-sm sm:text-base text-cocoa flex items-center gap-2 flex-wrap pt-0.5">
-              <span class="text-roseDeep">${m.team}</span>
-              <span class="px-2.5 py-0.5 rounded-xl text-xs sm:text-sm font-extrabold border ${scoreStyle}">${m.score}</span>
-              <span class="leading-snug">${m.opponent}</span>
+                <!-- Badge MVP & Nút mở rộng Accordion -->
+                <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0">
+                  ${m.mvpBadge ? `
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${m.shizukaMvp ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-blush text-cocoaLight border border-pastelPink/50'}">
+                      ${m.shizukaMvp ? '👑' : '✨'} ${m.mvpBadge}
+                    </span>
+                  ` : `<span></span>`}
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blushSoft text-roseWarm text-[11px] font-extrabold">
+                    <span>${isOpen ? "Thu gọn" : "Đội hình"}</span>
+                    <span class="transition-transform ${isOpen ? 'rotate-180' : ''}">▾</span>
+                  </span>
+                </div>
+              </div>
+
             </div>
           </button>
 
           ${isOpen ? `
-            <div class="px-4 pb-4 pt-2.5 border-t border-pastelPink/35 bg-blush/55 space-y-2 text-xs sm:text-sm animate-fadeInUp">
+            <div class="px-4 sm:px-5 pb-4 pt-2.5 border-t border-pastelPink/35 bg-blush/55 space-y-2 text-xs sm:text-sm animate-fadeInUp">
               <div class="flex items-start gap-2">
                 <span class="font-extrabold text-roseWarm shrink-0">👥 Đội hình:</span>
                 <span class="text-cocoa font-semibold">${m.teammates}</span>
@@ -578,76 +672,13 @@ function renderMatchHistory() {
     });
   }
 
-  if (paginationEl) {
-    const isFirst = state.matchPage <= 1;
-    const isLast = state.matchPage >= totalPages;
-
-    const pageNumbersHTML = Array.from({ length: totalPages }, (_, i) => {
-      const p = i + 1;
-      const isCurrent = p === state.matchPage;
-      return `
-        <button type="button" data-match-page="${p}"
-          class="w-9 h-9 rounded-full font-display font-bold text-xs sm:text-sm transition-all ${
-            isCurrent
-              ? "bg-roseWarm text-white shadow-sm scale-105"
-              : "bg-white text-cocoa border border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
-          }">
-          ${p}
-        </button>
-      `;
-    }).join("");
-
-    paginationEl.innerHTML = `
-      <div class="inline-flex items-center gap-2 sm:gap-2.5 bg-white/95 px-3.5 sm:px-4 py-2 rounded-full border border-pastelPink/60 shadow-sm">
-        <button id="match-page-prev" type="button" aria-label="Trang trước" ${isFirst ? "disabled" : ""}
-          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
-            isFirst
-              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
-              : "bg-blushSoft hover:bg-pastelPink/60 text-roseWarm cursor-pointer hover:scale-105"
-          }">
-          ←
-        </button>
-
-        <div class="flex items-center gap-1 sm:gap-1.5 px-0.5 sm:px-1 flex-wrap justify-center">
-          ${pageNumbersHTML}
-        </div>
-
-        <span class="text-xs font-extrabold text-cocoaLight px-1">
-          Trang <strong class="text-roseWarm">${state.matchPage}</strong> / ${totalPages}
-        </span>
-
-        <button id="match-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
-          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
-            isLast
-              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
-              : "bg-roseWarm hover:bg-roseDeep text-white cursor-pointer hover:scale-105"
-          }">
-          →
-        </button>
-      </div>
-    `;
-
-    document.getElementById("match-page-prev")?.addEventListener("click", () => {
-      if (state.matchPage > 1) {
-        changeMatchPage(state.matchPage - 1);
-      }
-    });
-
-    document.getElementById("match-page-next")?.addEventListener("click", () => {
-      if (state.matchPage < totalPages) {
-        changeMatchPage(state.matchPage + 1);
-      }
-    });
-
-    paginationEl.querySelectorAll("[data-match-page]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const targetPage = Number(btn.dataset.matchPage);
-        if (targetPage !== state.matchPage) {
-          changeMatchPage(targetPage);
-        }
-      });
-    });
-  }
+  renderSmartPagination({
+    containerEl: paginationEl,
+    currentPage: state.matchPage,
+    totalPages,
+    prefix: "match",
+    onPageChange: changeMatchPage
+  });
 }
 
 // ==================== 4. RENDER THƯ VIỆN ẢNH (2x3 MOBILE · 3x2 LAPTOP · 6 ẢNH/TRANG) ====================
@@ -696,25 +727,21 @@ window.addEventListener("resize", () => {
     if (grid) {
       lockedGridMinHeight = 0;
       grid.style.minHeight = "";
-      if (state.activeTab === "thu-vien") {
-        syncDesktopGalleryLock();
-      }
+      if (state.activeTab === "thu-vien") syncDesktopGalleryLock();
     }
 
     const matchList = document.getElementById("match-history-list");
     if (matchList) {
       lockedMatchGridMinHeight = 0;
       matchList.style.minHeight = "";
-      renderMatchHistory();
+      if (state.activeTab === "thanh-tich") syncDesktopMatchLock();
     }
 
     const mediaGrid = document.getElementById("media-activities-grid");
     if (mediaGrid) {
       lockedMediaGridMinHeight = 0;
       mediaGrid.style.minHeight = "";
-      if (state.activeTab === "su-kien") {
-        syncDesktopMediaLock();
-      }
+      if (state.activeTab === "su-kien") syncDesktopMediaLock();
     }
   }
 });
@@ -824,76 +851,13 @@ function renderGallery() {
     });
   }
 
-  if (paginationEl) {
-    const isFirst = state.galleryPage <= 1;
-    const isLast = state.galleryPage >= totalPages;
-
-    const pageNumbersHTML = Array.from({ length: totalPages }, (_, i) => {
-      const p = i + 1;
-      const isCurrent = p === state.galleryPage;
-      return `
-        <button type="button" data-gallery-page="${p}"
-          class="w-9 h-9 rounded-full font-display font-bold text-xs sm:text-sm transition-all ${
-            isCurrent
-              ? "bg-roseWarm text-white shadow-sm scale-105"
-              : "bg-white text-cocoa border border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
-          }">
-          ${p}
-        </button>
-      `;
-    }).join("");
-
-    paginationEl.innerHTML = `
-      <div class="inline-flex items-center gap-2.5 bg-white/95 px-4 py-2 rounded-full border border-pastelPink/60 shadow-sm">
-        <button id="gallery-page-prev" type="button" aria-label="Trang trước" ${isFirst ? "disabled" : ""}
-          class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
-            isFirst
-              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
-              : "bg-blushSoft hover:bg-pastelPink/60 text-roseWarm cursor-pointer hover:scale-105"
-          }">
-          ←
-        </button>
-
-        <div class="flex items-center gap-1.5 px-1">
-          ${pageNumbersHTML}
-        </div>
-
-        <span class="text-xs font-extrabold text-cocoaLight px-1.5">
-          Trang <strong class="text-roseWarm">${state.galleryPage}</strong> / ${totalPages}
-        </span>
-
-        <button id="gallery-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
-          class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
-            isLast
-              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
-              : "bg-roseWarm hover:bg-roseDeep text-white cursor-pointer hover:scale-105"
-          }">
-          →
-        </button>
-      </div>
-    `;
-
-    document.getElementById("gallery-page-prev")?.addEventListener("click", () => {
-      if (state.galleryPage > 1) {
-        changeGalleryPage(state.galleryPage - 1);
-      }
-    });
-
-    document.getElementById("gallery-page-next")?.addEventListener("click", () => {
-      if (state.galleryPage < totalPages) {
-        changeGalleryPage(state.galleryPage + 1);
-      }
-    });
-
-    paginationEl.querySelectorAll("[data-gallery-page]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const targetPage = Number(btn.dataset.galleryPage);
-        if (targetPage !== state.galleryPage) {
-          changeGalleryPage(targetPage);
-        }
-      });
-    });
-  }
+  renderSmartPagination({
+    containerEl: paginationEl,
+    currentPage: state.galleryPage,
+    totalPages,
+    prefix: "gallery",
+    onPageChange: changeGalleryPage
+  });
 }
 
 function openLightbox(items, startIndex) {
@@ -922,7 +886,7 @@ function updateLightboxView() {
   document.getElementById("lightbox-caption").textContent = item.caption || "";
 }
 
-// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB (2 HÀNG x 3 CỘT · 6 THẺ/TRANG) ====================
+// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB (6 THẺ/TRANG) ====================
 function renderGlowingCalendar({ containerId, titleId, year, month, dataMap, selectedKey, onSelect, prefixTitle = "" }) {
   const grid = document.getElementById(containerId);
   const title = document.getElementById(titleId);
@@ -1162,7 +1126,6 @@ function renderEventDetailPanel() {
   }
 }
 
-// Kho 15 Sự kiện, Trailer & Job (Lọc danh mục + Năm + Phân trang 6 thẻ/trang)
 const MEDIA_CATEGORIES = ["Tất cả", "Offline & Watch Party", "Trailer & Media", "Gameshow & Talkshow", "Chiến dịch/Job"];
 
 function getFilteredMediaActivities() {
@@ -1303,77 +1266,13 @@ function renderMediaActivities() {
     syncDesktopMediaLock();
   }
 
-  // Cụm nút phân trang y hệt Thư viện ảnh
-  if (paginationEl) {
-    const isFirst = state.mediaPage <= 1;
-    const isLast = state.mediaPage >= totalPages;
-
-    const pageNumbersHTML = Array.from({ length: totalPages }, (_, i) => {
-      const p = i + 1;
-      const isCurrent = p === state.mediaPage;
-      return `
-        <button type="button" data-media-page="${p}"
-          class="w-9 h-9 rounded-full font-display font-bold text-xs sm:text-sm transition-all ${
-            isCurrent
-              ? "bg-roseWarm text-white shadow-sm scale-105"
-              : "bg-white text-cocoa border border-pastelPink/60 hover:bg-blushSoft hover:text-roseWarm"
-          }">
-          ${p}
-        </button>
-      `;
-    }).join("");
-
-    paginationEl.innerHTML = `
-      <div class="inline-flex items-center gap-2.5 bg-white/95 px-4 py-2 rounded-full border border-pastelPink/60 shadow-sm">
-        <button id="media-page-prev" type="button" aria-label="Trang trước" ${isFirst ? "disabled" : ""}
-          class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
-            isFirst
-              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
-              : "bg-blushSoft hover:bg-pastelPink/60 text-roseWarm cursor-pointer hover:scale-105"
-          }">
-          ←
-        </button>
-
-        <div class="flex items-center gap-1.5 px-1">
-          ${pageNumbersHTML}
-        </div>
-
-        <span class="text-xs font-extrabold text-cocoaLight px-1.5">
-          Trang <strong class="text-roseWarm">${state.mediaPage}</strong> / ${totalPages}
-        </span>
-
-        <button id="media-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
-          class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-base transition-all shadow-sm ${
-            isLast
-              ? "bg-blushSoft/60 text-pastelPink cursor-not-allowed"
-              : "bg-roseWarm hover:bg-roseDeep text-white cursor-pointer hover:scale-105"
-          }">
-          →
-        </button>
-      </div>
-    `;
-
-    document.getElementById("media-page-prev")?.addEventListener("click", () => {
-      if (state.mediaPage > 1) {
-        changeMediaPage(state.mediaPage - 1);
-      }
-    });
-
-    document.getElementById("media-page-next")?.addEventListener("click", () => {
-      if (state.mediaPage < totalPages) {
-        changeMediaPage(state.mediaPage + 1);
-      }
-    });
-
-    paginationEl.querySelectorAll("[data-media-page]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const targetPage = Number(btn.dataset.mediaPage);
-        if (targetPage !== state.mediaPage) {
-          changeMediaPage(targetPage);
-        }
-      });
-    });
-  }
+  renderSmartPagination({
+    containerEl: paginationEl,
+    currentPage: state.mediaPage,
+    totalPages,
+    prefix: "media",
+    onPageChange: changeMediaPage
+  });
 }
 
 // ==================== 6. TIKTOK LIVE (2 CHẾ ĐỘ SUPABASE) & LỊCH SỬ LIVE ====================
@@ -1707,7 +1606,6 @@ window.addEventListener("DOMContentLoaded", async () => {
       state.isLiveDemo = window.INITIAL_LIVE_STATE;
     }
 
-    // Tự động chọn sự kiện mới nhất trên Lịch Sự Kiện
     const eventKeys = Object.keys(EVENTS_DATA).sort();
     if (eventKeys.length > 0) {
       const latestEventKey = eventKeys[eventKeys.length - 1];
@@ -1719,7 +1617,6 @@ window.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
-    // Tự động chọn buổi live mới nhất trên Lịch sử Live
     const liveKeys = Object.keys(LIVE_HISTORY_DATA).sort();
     if (liveKeys.length > 0) {
       const latestLiveKey = liveKeys[liveKeys.length - 1];
