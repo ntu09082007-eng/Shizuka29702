@@ -21,7 +21,7 @@ const state = {
   galleryPage: 1,
   eventYear: 2026,
   eventMonth: 10, // 10 = Tháng 11
-  selectedEventDate: "2026-11-07",
+  selectedEventDate: "2026-11-08",
   liveYear: 2026,
   liveMonth: 10,
   selectedLiveDate: "2026-11-19",
@@ -34,6 +34,25 @@ function formatDateKey(year, monthIndex, day) {
   const m = String(monthIndex + 1).padStart(2, "0");
   const d = String(day).padStart(2, "0");
   return `${year}-${m}-${d}`;
+}
+
+// Chuyển ngày dạng DD/MM/YYYY hoặc MM/YYYY về chuỗi YYYY-MM-DD để sắp xếp chuẩn xác
+function getSortableDateKey(item) {
+  if (item && item.sortDate) return String(item.sortDate);
+  const raw = String((item && item.date) || "").trim();
+  const fullMatch = raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (fullMatch) {
+    const [, d, m, y] = fullMatch;
+    return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  }
+  const monthMatch = raw.match(/(\d{1,2})\/(\d{4})/);
+  if (monthMatch) {
+    const [, m, y] = monthMatch;
+    return `${y}-${m.padStart(2, "0")}-15`;
+  }
+  const yearMatch = raw.match(/(\d{4})/);
+  if (yearMatch) return `${yearMatch[1]}-01-01`;
+  return "0000-00-00";
 }
 
 let toastTimer = null;
@@ -429,8 +448,8 @@ function renderAchievements() {
   }).join("");
 }
 
-// ==================== 3. RENDER LỊCH SỬ THI ĐẤU (1 CỘT x 5 HÀNG CẢ PC & MOBILE) ====================
-const MATCH_TOURNAMENT_TABS = ["Tất cả", "QOG Winter 2026", "APL 2026", "QOG Spring 2026", "VL SEA Games 33"];
+// ==================== 3. RENDER LỊCH SỬ THI ĐẤU (QUÁ KHỨ → HIỆN TẠI · 1 CỘT x 5 HÀNG) ====================
+const MATCH_TOURNAMENT_TABS = ["Tất cả", "VL SEA Games 33", "QOG Spring 2026", "APL 2026", "QOG Winter 2026"];
 
 function isDesktopViewport() {
   return window.innerWidth >= 1024;
@@ -439,12 +458,14 @@ function isDesktopViewport() {
 let lockedMatchGridMinHeight = 0;
 
 function getFilteredMatches() {
-  return MATCH_HISTORY_DATA.filter(m => {
-    if (state.matchTournament !== "Tất cả" && m.tournamentKey !== state.matchTournament) return false;
-    if (state.matchOnlyPlayoffs && !m.isPlayoff) return false;
-    if (state.matchOnlyMvp && !m.shizukaMvp) return false;
-    return true;
-  });
+  return MATCH_HISTORY_DATA
+    .filter(m => {
+      if (state.matchTournament !== "Tất cả" && m.tournamentKey !== state.matchTournament) return false;
+      if (state.matchOnlyPlayoffs && !m.isPlayoff) return false;
+      if (state.matchOnlyMvp && !m.shizukaMvp) return false;
+      return true;
+    })
+    .sort((a, b) => getSortableDateKey(a).localeCompare(getSortableDateKey(b))); // Tăng dần: Quá khứ -> Hiện tại
 }
 
 function syncDesktopMatchLock() {
@@ -605,7 +626,6 @@ function renderMatchHistory() {
             class="w-full text-left p-4 sm:px-5 sm:py-4 hover:bg-blush/50 transition-colors">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-4">
 
-              <!-- Ngày giờ & Giải đấu -->
               <div class="flex items-center justify-between md:flex-col md:items-start gap-1.5 md:w-48 shrink-0">
                 <span class="text-xs font-extrabold text-roseWarm bg-blushSoft px-2.5 py-1 rounded-full">
                   📅 ${m.date}${timeSuffix}
@@ -613,7 +633,6 @@ function renderMatchHistory() {
                 <span class="text-[11px] font-bold text-cocoaLight">${m.tournamentKey}</span>
               </div>
 
-              <!-- Vòng đấu & Tỷ số -->
               <div class="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="space-y-0.5">
                   <div class="text-[11px] font-bold text-cocoaLight">${m.stage}</div>
@@ -624,7 +643,6 @@ function renderMatchHistory() {
                   </div>
                 </div>
 
-                <!-- Badge MVP & Nút mở rộng Accordion -->
                 <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0">
                   ${m.mvpBadge ? `
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${m.shizukaMvp ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'bg-blush text-cocoaLight border border-pastelPink/50'}">
@@ -681,7 +699,7 @@ function renderMatchHistory() {
   });
 }
 
-// ==================== 4. RENDER THƯ VIỆN ẢNH (2x3 MOBILE · 3x2 LAPTOP · 6 ẢNH/TRANG) ====================
+// ==================== 4. RENDER THƯ VIỆN ẢNH (MỚI NHẤT → QUÁ KHỨ · 6 ẢNH/TRANG) ====================
 const GALLERY_CATEGORIES = ["Tất cả", "Thi đấu & Nâng cúp", "Sự kiện Offline", "Cosplay & Đời thường", "Đồng đội", "MVP / FMVP"];
 
 function isDesktopGallery() {
@@ -693,14 +711,17 @@ let lockedMediaGridMinHeight = 0;
 let lastViewportWidth = window.innerWidth;
 let lastWasDesktop = isDesktopViewport();
 
+function getFilteredGallery() {
+  return GALLERY_DATA
+    .filter(g => state.galleryFilter === "Tất cả" || g.category === state.galleryFilter)
+    .sort((a, b) => getSortableDateKey(b).localeCompare(getSortableDateKey(a))); // Giảm dần: Mới nhất -> Quá khứ
+}
+
 function syncDesktopGalleryLock() {
   const grid = document.getElementById("gallery-grid");
   if (!grid) return;
 
-  const filtered = state.galleryFilter === "Tất cả"
-    ? GALLERY_DATA
-    : GALLERY_DATA.filter(g => g.category === state.galleryFilter);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / GALLERY_PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(getFilteredGallery().length / GALLERY_PAGE_SIZE));
 
   if (!isDesktopGallery() || totalPages <= 1) {
     grid.style.minHeight = "";
@@ -798,10 +819,7 @@ function renderGallery() {
     });
   }
 
-  const filtered = state.galleryFilter === "Tất cả"
-    ? GALLERY_DATA
-    : GALLERY_DATA.filter(g => g.category === state.galleryFilter);
-
+  const filtered = getFilteredGallery();
   const totalPages = Math.max(1, Math.ceil(filtered.length / GALLERY_PAGE_SIZE));
   if (state.galleryPage > totalPages) state.galleryPage = totalPages;
   if (state.galleryPage < 1) state.galleryPage = 1;
@@ -886,7 +904,7 @@ function updateLightboxView() {
   document.getElementById("lightbox-caption").textContent = item.caption || "";
 }
 
-// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB (6 THẺ/TRANG) ====================
+// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB (MỚI NHẤT → QUÁ KHỨ) ====================
 function renderGlowingCalendar({ containerId, titleId, year, month, dataMap, selectedKey, onSelect, prefixTitle = "" }) {
   const grid = document.getElementById(containerId);
   const title = document.getElementById(titleId);
@@ -954,7 +972,8 @@ function renderEventsSection() {
 
   const quickPills = document.getElementById("event-quick-pills");
   const monthPrefix = `${state.eventYear}-${String(state.eventMonth + 1).padStart(2, "0")}-`;
-  const monthEventKeys = Object.keys(EVENTS_DATA).filter(k => k.startsWith(monthPrefix)).sort();
+  // Xếp nút chọn nhanh theo ngày gần nhất -> cũ hơn
+  const monthEventKeys = Object.keys(EVENTS_DATA).filter(k => k.startsWith(monthPrefix)).sort().reverse();
 
   if (quickPills) {
     if (monthEventKeys.length === 0) {
@@ -1129,11 +1148,13 @@ function renderEventDetailPanel() {
 const MEDIA_CATEGORIES = ["Tất cả", "Offline & Watch Party", "Trailer & Media", "Gameshow & Talkshow", "Chiến dịch/Job"];
 
 function getFilteredMediaActivities() {
-  return MEDIA_EVENTS_DATA.filter(item => {
-    if (state.mediaCategory !== "Tất cả" && item.category !== state.mediaCategory) return false;
-    if (state.mediaYear !== "Tất cả" && item.year !== state.mediaYear) return false;
-    return true;
-  });
+  return MEDIA_EVENTS_DATA
+    .filter(item => {
+      if (state.mediaCategory !== "Tất cả" && item.category !== state.mediaCategory) return false;
+      if (state.mediaYear !== "Tất cả" && item.year !== state.mediaYear) return false;
+      return true;
+    })
+    .sort((a, b) => getSortableDateKey(b).localeCompare(getSortableDateKey(a))); // Giảm dần: Mới nhất -> Quá khứ
 }
 
 function syncDesktopMediaLock() {
