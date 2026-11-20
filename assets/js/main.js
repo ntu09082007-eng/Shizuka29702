@@ -286,7 +286,7 @@ function renderAchievements() {
 
     return `
       <article class="relative rounded-[1.6rem] bg-white border ${item.highlight ? 'border-roseWarm/55 shadow-pastel' : 'border-pastelPink/50 shadow-sm'} p-4 sm:p-5 hover:shadow-pastelHover transition-all">
-        <span class="absolute -left-[29px] sm:-left-[33px] top-6 w-5 h-5 rounded-full ${item.highlight ? 'bg-roseWarm ring-4 ring-pastelPink/60' : 'bg-pastelPink ring-4 ring-white'} shadow-sm"></span>
+        <span class="absolute -left-[29px] sm:-left-[33px] top-1/2 -translate-y-1/2 w-5 h-5 rounded-full ${item.highlight ? 'bg-roseWarm ring-4 ring-pastelPink/60' : 'bg-pastelPink ring-4 ring-white'} shadow-sm"></span>
         <div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-5">
 
           <!-- Cột thời gian cố định bên trái (Laptop) / Hàng trên (Mobile) -->
