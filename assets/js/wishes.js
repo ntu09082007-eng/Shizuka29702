@@ -329,8 +329,8 @@ async function handleWishSubmit(e) {
     msgInput?.focus();
     return;
   }
-  if (message.length > 500) {
-    notifyWish("Lời chúc tối đa 500 ký tự nhé!");
+  if (message.length > 10000) {
+    notifyWish("Lời chúc tối đa 10000 ký tự nhé!");
     return;
   }
   if (containsBlockedKeyword(authorName) || containsBlockedKeyword(message)) {
@@ -416,7 +416,7 @@ function startEditWish(wishId) {
   const counterEl = document.getElementById("wish-char-count");
   if (nameInput) nameInput.value = target.authorName || "";
   if (msgInput) msgInput.value = target.message || "";
-  if (counterEl) counterEl.textContent = `${(target.message || "").length}/500`;
+  if (counterEl) counterEl.textContent = `${(target.message || "").length}/10000`;
 
   const composerEl = document.getElementById("wish-composer-card");
   if (composerEl) {
@@ -599,9 +599,9 @@ function renderComposerCard() {
             <label for="wish-message-input" class="block text-xs font-extrabold text-cocoa">
               Lời chúc / Nhắn nhủ gửi đến Shizuka <span class="text-roseWarm">*</span>
             </label>
-            <span id="wish-char-count" class="text-[11px] font-bold text-cocoaLight">0/500</span>
+            <span id="wish-char-count" class="text-[11px] font-bold text-cocoaLight">0/10000</span>
           </div>
-          <textarea id="wish-message-input" rows="4" maxlength="500" required
+          <textarea id="wish-message-input" rows="4" maxlength="10000" required
             placeholder="Chúc Shi luôn giữ nụ cười rạng rỡ, mạnh khỏe và cháy hết mình ở mọi giải đấu sắp tới nhé! 🎀"
             class="w-full px-4 py-3 rounded-2xl bg-blush border border-pastelPink/70 text-sm text-cocoa placeholder:text-cocoaLight/60 focus:outline-none focus:border-roseWarm focus:bg-white transition-colors resize-none leading-relaxed"></textarea>
         </div>
@@ -635,7 +635,7 @@ function renderComposerCard() {
   const msgInput = document.getElementById("wish-message-input");
   const counterEl = document.getElementById("wish-char-count");
   msgInput?.addEventListener("input", () => {
-    if (counterEl) counterEl.textContent = `${msgInput.value.length}/500`;
+    if (counterEl) counterEl.textContent = `${msgInput.value.length}/10000`;
   });
 
   container.querySelectorAll("[data-note-color]").forEach((btn) => {
