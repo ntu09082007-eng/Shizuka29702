@@ -747,7 +747,7 @@ function renderAdminPanel() {
             : "Chưa có lời nhắn nào trong mục này."}
         </div>
       ` : `
-        <div id="wish-admin-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 content-start items-stretch">
+        <div id="wish-admin-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 content-start items-stretch">
           ${pageItems.map((w) => {
             const statusBadge =
               w.status === "approved"
