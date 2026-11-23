@@ -782,15 +782,14 @@ function renderMyWishesPanel() {
 // ==================== TƯỜNG GIẤY NOTE CÔNG KHAI (3x3 LAPTOP · 1x4 ĐIỆN THOẠI · KHÔNG GIẬT) ====================
 function changeWishesPage(newPage) {
   const gridEl = document.getElementById("wish-wall-grid");
-  const paginationEl = document.getElementById("wish-wall-pagination");
   const pageSize = getWishesPageSize();
 
   if (isWishDesktopViewport() && gridEl && gridEl.children.length === pageSize && gridEl.offsetHeight > 0) {
     lockedWishWallMinHeight = gridEl.offsetHeight;
   }
 
-  if (typeof window.keepPaginationAnchored === "function") {
-    window.keepPaginationAnchored(gridEl, paginationEl, () => {
+  if (typeof window.scrollToListTopOnPageChange === "function") {
+    window.scrollToListTopOnPageChange(gridEl, () => {
       wishState.wallPage = newPage;
       renderPublicWall();
     });
