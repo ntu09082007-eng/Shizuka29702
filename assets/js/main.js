@@ -131,16 +131,16 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
         ←
       </button>
 
-      <div class="flex items-center gap-1.5 px-1 text-xs sm:text-sm font-extrabold text-cocoaLight whitespace-nowrap">
+      <div class="flex items-center gap-1.5 px-1 font-body text-sm font-extrabold leading-none tabular-nums text-cocoaLight whitespace-nowrap">
         <span>Trang</span>
         <span id="${prefix}-page-jump-wrap" class="inline-flex items-center">
           <button id="${prefix}-page-jump-btn" type="button" title="Bấm để nhập số trang muốn nhảy tới"
-            class="min-w-[1.8rem] px-2 py-0.5 rounded-lg bg-blushSoft hover:bg-pastelPink/60 text-roseWarm font-display font-extrabold text-sm transition-colors cursor-pointer">
+            class="min-w-[1.85rem] h-7 px-2 rounded-lg bg-blushSoft hover:bg-pastelPink/60 text-roseWarm font-body font-extrabold text-sm leading-none tabular-nums inline-flex items-center justify-center transition-colors cursor-pointer">
             ${currentPage}
           </button>
         </span>
         <span>/</span>
-        <span class="text-cocoa">${totalPages}</span>
+        <span class="font-body font-extrabold text-sm leading-none tabular-nums text-cocoa">${totalPages}</span>
       </div>
 
       <button id="${prefix}-page-next" type="button" aria-label="Trang tiếp theo" ${isLast ? "disabled" : ""}
@@ -162,7 +162,6 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
     if (currentPage < totalPages) onPageChange(currentPage + 1);
   });
 
-  // Luôn cho bấm vào số trang hiện tại để mở ô nhập số (kể cả khi đang là Trang 1 / 1)
   const jumpBtn = document.getElementById(`${prefix}-page-jump-btn`);
   const jumpWrap = document.getElementById(`${prefix}-page-jump-wrap`);
   if (jumpBtn && jumpWrap) {
@@ -170,7 +169,7 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
       jumpWrap.innerHTML = `
         <input id="${prefix}-page-jump-input" type="number" inputmode="numeric" min="1" max="${totalPages}" value="${currentPage}"
           aria-label="Nhập số trang"
-          class="w-12 text-center px-1.5 py-0.5 rounded-lg border-2 border-roseWarm bg-white text-roseWarm font-display font-extrabold text-sm focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+          class="w-12 h-7 text-center px-1.5 rounded-lg border-2 border-roseWarm bg-white text-roseWarm font-body font-extrabold text-sm leading-none tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
       `;
 
       const input = document.getElementById(`${prefix}-page-jump-input`);
