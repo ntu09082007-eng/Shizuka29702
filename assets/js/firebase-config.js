@@ -2,8 +2,11 @@
    CẤU HÌNH FIREBASE CHO TÍNH NĂNG HÒM THƯ LỜI CHÚC GỬI SHIZUKA
    ========================================================================= */
 
-// Email Google toàn quyền Admin (trùng khớp với email trong Firestore Rules)
-window.FORSHI_ADMIN_EMAIL = "ntu09082007@gmail.com";
+// Danh sách các email Google có quyền Admin (trùng khớp với danh sách trong Firestore Rules)
+window.FORSHI_ADMIN_EMAILS = [
+  "Ntu09082007@gmail.com",
+  "Thuyduy2004npt@gmail.com"
+];
 
 // Thông số kết nối dự án Firebase forshi-ea4f8
 const FIREBASE_CONFIG = {
