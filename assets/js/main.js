@@ -30,6 +30,9 @@ const state = {
   lightboxIndex: 0
 };
 
+// Tắt scroll-anchoring mặc định của trình duyệt để tự neo vị trí chuẩn xác khi đổi trang
+document.documentElement.style.overflowAnchor = "none";
+
 function formatDateKey(year, monthIndex, day) {
   const m = String(monthIndex + 1).padStart(2, "0");
   const d = String(day).padStart(2, "0");
@@ -69,8 +72,42 @@ function showToast(message) {
     box.classList.remove("flex");
   }, 2800);
 }
+window.showToast = showToast;
 
-// ==================== BỘ PHÂN TRANG TỐI GIẢN "COMPACT PILL" (← Trang 4 / 6 →) ====================
+// ==================== NEO CHẶT THANH PHÂN TRANG — KHÔNG GIẬT LÊN XUỐNG ====================
+function isDesktopViewport() {
+  return window.innerWidth >= 1024;
+}
+
+function keepPaginationAnchored(gridEl, paginationEl, renderFn) {
+  const desktop = isDesktopViewport();
+  const beforeTop = paginationEl ? paginationEl.getBoundingClientRect().top : null;
+
+  renderFn();
+
+  if (!paginationEl || beforeTop === null) return;
+
+  if (!desktop && gridEl) {
+    gridEl.style.minHeight = "";
+  }
+
+  const afterTop = paginationEl.getBoundingClientRect().top;
+  const diff = afterTop - beforeTop;
+
+  if (Math.abs(diff) > 0.5) {
+    const targetScrollY = window.scrollY + diff;
+    if (targetScrollY < 0 && gridEl) {
+      // Nếu trang cuối ít thẻ làm tổng chiều cao trang bị hụt, bù đúng khoảng thiếu để thanh nút đứng im tuyệt đối
+      gridEl.style.minHeight = `${Math.ceil(gridEl.offsetHeight + Math.abs(targetScrollY))}px`;
+      window.scrollTo(0, 0);
+    } else {
+      window.scrollTo(0, Math.round(targetScrollY));
+    }
+  }
+}
+window.keepPaginationAnchored = keepPaginationAnchored;
+
+// ==================== BỘ PHÂN TRANG TỐI GIẢN "COMPACT PILL" (← Trang [1] / 3 →) ====================
 function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, onPageChange }) {
   if (!containerEl) return;
 
@@ -98,7 +135,9 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
               ${currentPage}
             </button>
           ` : `
-            <strong class="text-roseWarm font-display text-sm px-0.5">${currentPage}</strong>
+            <span class="min-w-[1.8rem] px-2 py-0.5 rounded-lg bg-blushSoft text-roseWarm font-display font-extrabold text-sm text-center inline-block">
+              ${currentPage}
+            </span>
           `}
         </span>
         <span>/</span>
@@ -124,7 +163,6 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
     if (currentPage < totalPages) onPageChange(currentPage + 1);
   });
 
-  // Bấm trực tiếp vào số trang hiện tại để mở ô gõ số nhảy trang
   const jumpBtn = document.getElementById(`${prefix}-page-jump-btn`);
   const jumpWrap = document.getElementById(`${prefix}-page-jump-wrap`);
   if (jumpBtn && jumpWrap) {
@@ -170,13 +208,7 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
     });
   }
 }
-
-// Đưa khung nhìn điện thoại về ngay đầu danh sách trong 1 khung hình duy nhất (hết hẳn hiện tượng giật Safari)
-function snapToListTopOnMobile(listEl) {
-  if (!listEl) return;
-  const targetY = Math.max(0, Math.round(listEl.getBoundingClientRect().top + window.scrollY - 80));
-  window.scrollTo(0, targetY);
-}
+window.renderSmartPagination = renderSmartPagination;
 
 // ==================== CHUYỂN ĐỔI 6 TRANG TAB RIÊNG BIỆT ====================
 function switchTab(tabId, updateHistory = true) {
@@ -224,6 +256,9 @@ function switchTab(tabId, updateHistory = true) {
   if (targetTab === "thu-vien") syncDesktopGalleryLock();
   if (targetTab === "thanh-tich") syncDesktopMatchLock();
   if (targetTab === "su-kien") syncDesktopMediaLock();
+  if (targetTab === "loi-nhan" && typeof window.syncDesktopWishWallLock === "function") {
+    window.syncDesktopWishWallLock();
+  }
 }
 
 // Minh họa SVG pastel đáng yêu làm khung ảnh mẫu (khi chưa dán imageUrl thật)
@@ -459,10 +494,6 @@ function renderAchievements() {
 // ==================== 3. RENDER LỊCH SỬ THI ĐẤU (QUÁ KHỨ → HIỆN TẠI · 1 CỘT x 5 HÀNG) ====================
 const MATCH_TOURNAMENT_TABS = ["Tất cả", "VL SEA Games 33", "QOG Spring 2026", "APL 2026", "QOG Winter 2026"];
 
-function isDesktopViewport() {
-  return window.innerWidth >= 1024;
-}
-
 let lockedMatchGridMinHeight = 0;
 
 function getFilteredMatches() {
@@ -487,41 +518,27 @@ function syncDesktopMatchLock() {
     return;
   }
 
-  requestAnimationFrame(() => {
-    if (listEl.children.length === MATCH_PAGE_SIZE && !state.expandedMatchId && listEl.offsetHeight > 0) {
-      lockedMatchGridMinHeight = listEl.offsetHeight;
-    }
-    if (lockedMatchGridMinHeight > 0) {
-      listEl.style.minHeight = `${lockedMatchGridMinHeight}px`;
-    }
-  });
+  if (listEl.children.length === MATCH_PAGE_SIZE && !state.expandedMatchId && listEl.offsetHeight > 0) {
+    lockedMatchGridMinHeight = listEl.offsetHeight;
+  }
+  if (lockedMatchGridMinHeight > 0) {
+    listEl.style.minHeight = `${lockedMatchGridMinHeight}px`;
+  }
 }
 
 function changeMatchPage(newPage) {
   const listEl = document.getElementById("match-history-list");
-  const desktop = isDesktopViewport();
+  const paginationEl = document.getElementById("match-pagination");
 
-  if (desktop && listEl && listEl.children.length === MATCH_PAGE_SIZE && !state.expandedMatchId && listEl.offsetHeight > 0) {
+  if (isDesktopViewport() && listEl && listEl.children.length === MATCH_PAGE_SIZE && !state.expandedMatchId && listEl.offsetHeight > 0) {
     lockedMatchGridMinHeight = listEl.offsetHeight;
   }
 
-  // Đo tọa độ đầu danh sách TRƯỚC khi thay đổi DOM để tránh trình duyệt tự đẩy scroll
-  const mobileTargetY = !desktop && listEl
-    ? Math.max(0, Math.round(listEl.getBoundingClientRect().top + window.scrollY - 80))
-    : null;
-
-  state.matchPage = newPage;
-  state.expandedMatchId = null;
-  renderMatchHistory();
-
-  if (desktop) {
-    if (listEl && lockedMatchGridMinHeight > 0) {
-      listEl.style.minHeight = `${lockedMatchGridMinHeight}px`;
-    }
-  } else if (listEl && mobileTargetY !== null) {
-    listEl.style.minHeight = "";
-    window.scrollTo(0, mobileTargetY);
-  }
+  keepPaginationAnchored(listEl, paginationEl, () => {
+    state.matchPage = newPage;
+    state.expandedMatchId = null;
+    renderMatchHistory();
+  });
 }
 
 function renderMatchHistory() {
@@ -716,10 +733,6 @@ function renderMatchHistory() {
 // ==================== 4. RENDER THƯ VIỆN ẢNH (MỚI NHẤT → QUÁ KHỨ · 6 ẢNH/TRANG) ====================
 const GALLERY_CATEGORIES = ["Tất cả", "Thi đấu & Nâng cúp", "Sự kiện Offline", "Cosplay & Đời thường", "Đồng đội", "MVP / FMVP"];
 
-function isDesktopGallery() {
-  return window.innerWidth >= 1024;
-}
-
 let lockedGridMinHeight = 0;
 let lockedMediaGridMinHeight = 0;
 let lastViewportWidth = window.innerWidth;
@@ -737,19 +750,17 @@ function syncDesktopGalleryLock() {
 
   const totalPages = Math.max(1, Math.ceil(getFilteredGallery().length / GALLERY_PAGE_SIZE));
 
-  if (!isDesktopGallery() || totalPages <= 1) {
+  if (!isDesktopViewport() || totalPages <= 1) {
     grid.style.minHeight = "";
     return;
   }
 
-  requestAnimationFrame(() => {
-    if (grid.children.length === GALLERY_PAGE_SIZE && grid.offsetHeight > 0) {
-      lockedGridMinHeight = grid.offsetHeight;
-    }
-    if (lockedGridMinHeight > 0) {
-      grid.style.minHeight = `${lockedGridMinHeight}px`;
-    }
-  });
+  if (grid.children.length === GALLERY_PAGE_SIZE && grid.offsetHeight > 0) {
+    lockedGridMinHeight = grid.offsetHeight;
+  }
+  if (lockedGridMinHeight > 0) {
+    grid.style.minHeight = `${lockedGridMinHeight}px`;
+  }
 }
 
 window.addEventListener("resize", () => {
@@ -783,27 +794,16 @@ window.addEventListener("resize", () => {
 
 function changeGalleryPage(newPage) {
   const grid = document.getElementById("gallery-grid");
-  const desktop = isDesktopGallery();
+  const paginationEl = document.getElementById("gallery-pagination");
 
-  if (desktop && grid && grid.children.length === GALLERY_PAGE_SIZE && grid.offsetHeight > 0) {
+  if (isDesktopViewport() && grid && grid.children.length === GALLERY_PAGE_SIZE && grid.offsetHeight > 0) {
     lockedGridMinHeight = grid.offsetHeight;
   }
 
-  const mobileTargetY = !desktop && grid
-    ? Math.max(0, Math.round(grid.getBoundingClientRect().top + window.scrollY - 80))
-    : null;
-
-  state.galleryPage = newPage;
-  renderGallery();
-
-  if (desktop) {
-    if (grid && lockedGridMinHeight > 0) {
-      grid.style.minHeight = `${lockedGridMinHeight}px`;
-    }
-  } else if (grid && mobileTargetY !== null) {
-    grid.style.minHeight = "";
-    window.scrollTo(0, mobileTargetY);
-  }
+  keepPaginationAnchored(grid, paginationEl, () => {
+    state.galleryPage = newPage;
+    renderGallery();
+  });
 }
 
 function renderGallery() {
@@ -830,6 +830,7 @@ function renderGallery() {
       btn.addEventListener("click", () => {
         state.galleryFilter = btn.dataset.galleryCat;
         state.galleryPage = 1;
+        lockedGridMinHeight = 0;
         if (grid) grid.style.minHeight = "";
         renderGallery();
       });
@@ -1185,39 +1186,26 @@ function syncDesktopMediaLock() {
     return;
   }
 
-  requestAnimationFrame(() => {
-    if (gridEl.children.length === MEDIA_PAGE_SIZE && gridEl.offsetHeight > 0) {
-      lockedMediaGridMinHeight = gridEl.offsetHeight;
-    }
-    if (lockedMediaGridMinHeight > 0) {
-      gridEl.style.minHeight = `${lockedMediaGridMinHeight}px`;
-    }
-  });
+  if (gridEl.children.length === MEDIA_PAGE_SIZE && gridEl.offsetHeight > 0) {
+    lockedMediaGridMinHeight = gridEl.offsetHeight;
+  }
+  if (lockedMediaGridMinHeight > 0) {
+    gridEl.style.minHeight = `${lockedMediaGridMinHeight}px`;
+  }
 }
 
 function changeMediaPage(newPage) {
   const gridEl = document.getElementById("media-activities-grid");
-  const desktop = isDesktopViewport();
+  const paginationEl = document.getElementById("media-pagination");
 
-  if (desktop && gridEl && gridEl.children.length === MEDIA_PAGE_SIZE && gridEl.offsetHeight > 0) {
+  if (isDesktopViewport() && gridEl && gridEl.children.length === MEDIA_PAGE_SIZE && gridEl.offsetHeight > 0) {
     lockedMediaGridMinHeight = gridEl.offsetHeight;
   }
 
-  const mobileTargetY = !desktop && gridEl
-    ? Math.max(0, Math.round(gridEl.getBoundingClientRect().top + window.scrollY - 80))
-    : null;
-
-  state.mediaPage = newPage;
-  renderMediaActivities();
-
-  if (desktop) {
-    if (gridEl && lockedMediaGridMinHeight > 0) {
-      gridEl.style.minHeight = `${lockedMediaGridMinHeight}px`;
-    }
-  } else if (gridEl && mobileTargetY !== null) {
-    gridEl.style.minHeight = "";
-    window.scrollTo(0, mobileTargetY);
-  }
+  keepPaginationAnchored(gridEl, paginationEl, () => {
+    state.mediaPage = newPage;
+    renderMediaActivities();
+  });
 }
 
 function renderMediaActivities() {
