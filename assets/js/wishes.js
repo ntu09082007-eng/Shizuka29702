@@ -2,12 +2,22 @@
    HÒM THƯ & TƯỜNG LỜI CHÚC GỬI SHIZUKA (GOOGLE LOGIN + DUYỆT TRƯỚC + ADMIN)
    ========================================================================= */
 
-const WISHES_PAGE_SIZE = 6; // 6 giấy note / 1 trang (Compact Pill pagination)
+// Laptop (>= 1024px): 3 cột x 3 hàng = 9 lời chúc/trang; Điện thoại (< 1024px): 1 cột x 4 hàng = 4 lời chúc/trang
+function isWishDesktopViewport() {
+  return window.innerWidth >= 1024;
+}
+
+function getWishesPageSize() {
+  return isWishDesktopViewport() ? 9 : 4;
+}
+
+let lockedWishWallMinHeight = 0;
+let lastWishWasDesktop = isWishDesktopViewport();
 
 // Bộ lọc từ khóa tiêu cực/nhạy cảm cơ bản chặn ngay từ lúc bấm gửi
 const BLOCKED_KEYWORDS = [
   "địt", "đụ", "lồn", "cặc", "buồi", "đéo", "vãi lồn", "vl ", "đm", "đmm", "vcl",
-  "chó đẻ", "súc vật", "ngu học", "óc chó", "rác rưởi", "chết đi", "cút đi", "con đĩ", "thằng ngu", "con ngu"
+  "chó đẻ", "súc vật", "ngu", "óc chó", "rác rưởi", "chết đi", "cút đi", "con đĩ", "cc", "con ngu"
 ];
 
 const NOTE_THEMES = {
@@ -94,6 +104,38 @@ function notifyWish(msg) {
   }
 }
 
+function syncDesktopWishWallLock() {
+  const gridEl = document.getElementById("wish-wall-grid");
+  if (!gridEl) return;
+
+  const pageSize = getWishesPageSize();
+  const totalPages = Math.max(1, Math.ceil(wishState.approvedWishes.length / pageSize));
+
+  if (!isWishDesktopViewport() || totalPages <= 1) {
+    gridEl.style.minHeight = "";
+    return;
+  }
+
+  if (gridEl.children.length === pageSize && gridEl.offsetHeight > 0) {
+    lockedWishWallMinHeight = gridEl.offsetHeight;
+  }
+  if (lockedWishWallMinHeight > 0) {
+    gridEl.style.minHeight = `${lockedWishWallMinHeight}px`;
+  }
+}
+window.syncDesktopWishWallLock = syncDesktopWishWallLock;
+
+window.addEventListener("resize", () => {
+  const nowDesktop = isWishDesktopViewport();
+  if (nowDesktop !== lastWishWasDesktop) {
+    lastWishWasDesktop = nowDesktop;
+    lockedWishWallMinHeight = 0;
+    const gridEl = document.getElementById("wish-wall-grid");
+    if (gridEl) gridEl.style.minHeight = "";
+    renderPublicWall();
+  }
+});
+
 // ==================== TẢI DỮ LIỆU TỪ FIRESTORE ====================
 async function loadWishesData() {
   if (!window.forshiFirebaseReady || !window.forshiFirestore) {
@@ -107,13 +149,11 @@ async function loadWishesData() {
 
   const db = window.forshiFirestore;
   try {
-    // 1. Luôn tải danh sách lời chúc đã được duyệt để hiện lên Tường công khai
     const approvedSnap = await db.collection("wishes").where("status", "==", "approved").get();
     wishState.approvedWishes = approvedSnap.docs
       .map((doc) => ({ id: doc.id, ...doc.data() }))
       .sort((a, b) => getWishTimestampMs(b) - getWishTimestampMs(a));
 
-    // 2. Nếu người dùng đã đăng nhập, tải thêm lời chúc của chính họ (kể cả pending/hidden)
     if (wishState.user) {
       const mySnap = await db.collection("wishes").where("uid", "==", wishState.user.uid).get();
       wishState.myWishes = mySnap.docs
@@ -123,7 +163,6 @@ async function loadWishesData() {
       wishState.myWishes = [];
     }
 
-    // 3. Nếu là tài khoản Admin, tải toàn bộ hòm thư để duyệt ngay trên giao diện chính
     if (wishState.isAdmin) {
       const allSnap = await db.collection("wishes").get();
       wishState.adminWishes = allSnap.docs
@@ -137,6 +176,7 @@ async function loadWishesData() {
     notifyWish("Không thể tải lời chúc lúc này, bạn thử tải lại trang nhé!");
   } finally {
     wishState.isLoading = false;
+    lockedWishWallMinHeight = 0;
     renderWishesSection();
   }
 }
@@ -223,7 +263,6 @@ async function handleWishSubmit(e) {
 
   try {
     if (wishState.editingWishId) {
-      // Sửa bài: Bắt buộc quay về 'pending' để Admin duyệt lại
       const nextStatus = wishState.isAdmin ? "approved" : "pending";
       await db.collection("wishes").doc(wishState.editingWishId).update({
         authorName,
@@ -241,7 +280,6 @@ async function handleWishSubmit(e) {
           : "Đã lưu chỉnh sửa! Lời nhắn sẽ chờ duyệt lại trước khi hiện lên tường cho Shi đọc nhé 💌"
       );
     } else {
-      // Gửi mới: Luôn lưu ở trạng thái 'pending' (chờ duyệt)
       const initialStatus = wishState.isAdmin ? "approved" : "pending";
       await db.collection("wishes").add({
         uid: wishState.user.uid,
@@ -741,17 +779,42 @@ function renderMyWishesPanel() {
   });
 }
 
-// ==================== TƯỜNG GIẤY NOTE LỜI CHÚC CÔNG KHAI ====================
+// ==================== TƯỜNG GIẤY NOTE CÔNG KHAI (3x3 LAPTOP · 1x4 ĐIỆN THOẠI · KHÔNG GIẬT) ====================
+function changeWishesPage(newPage) {
+  const gridEl = document.getElementById("wish-wall-grid");
+  const paginationEl = document.getElementById("wish-wall-pagination");
+  const pageSize = getWishesPageSize();
+
+  if (isWishDesktopViewport() && gridEl && gridEl.children.length === pageSize && gridEl.offsetHeight > 0) {
+    lockedWishWallMinHeight = gridEl.offsetHeight;
+  }
+
+  if (typeof window.keepPaginationAnchored === "function") {
+    window.keepPaginationAnchored(gridEl, paginationEl, () => {
+      wishState.wallPage = newPage;
+      renderPublicWall();
+    });
+  } else {
+    wishState.wallPage = newPage;
+    renderPublicWall();
+  }
+}
+
 function renderPublicWall() {
   const countEl = document.getElementById("wish-wall-count");
   const gridEl = document.getElementById("wish-wall-grid");
   const paginationEl = document.getElementById("wish-wall-pagination");
   if (!gridEl) return;
 
+  // Khóa bố cục chuẩn: 1 cột x 4 hàng trên điện thoại, 3 cột x 3 hàng trên laptop
+  gridEl.className = "grid grid-cols-1 lg:grid-cols-3 gap-5 pt-2 content-start items-start";
+  gridEl.style.overflowAnchor = "none";
+
   const total = wishState.approvedWishes.length;
   if (countEl) countEl.textContent = `${total} lời chúc`;
 
   if (wishState.isLoading) {
+    gridEl.style.minHeight = "";
     gridEl.innerHTML = `
       <div class="col-span-full rounded-3xl bg-white border border-pastelPink/50 p-10 text-center space-y-2">
         <div class="text-2xl animate-pulse">💌</div>
@@ -763,6 +826,7 @@ function renderPublicWall() {
   }
 
   if (total === 0) {
+    gridEl.style.minHeight = "";
     gridEl.innerHTML = `
       <div class="col-span-full rounded-3xl bg-white border border-dashed border-pastelPink p-10 text-center space-y-2">
         <div class="text-3xl">🌸</div>
@@ -774,19 +838,20 @@ function renderPublicWall() {
     return;
   }
 
-  const totalPages = Math.max(1, Math.ceil(total / WISHES_PAGE_SIZE));
+  const pageSize = getWishesPageSize();
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   if (wishState.wallPage > totalPages) wishState.wallPage = totalPages;
   if (wishState.wallPage < 1) wishState.wallPage = 1;
 
-  const start = (wishState.wallPage - 1) * WISHES_PAGE_SIZE;
-  const pageItems = wishState.approvedWishes.slice(start, start + WISHES_PAGE_SIZE);
+  const start = (wishState.wallPage - 1) * pageSize;
+  const pageItems = wishState.approvedWishes.slice(start, start + pageSize);
 
   gridEl.innerHTML = pageItems.map((w) => {
     const theme = NOTE_THEMES[w.noteColor] || NOTE_THEMES.pink;
     const isOwner = wishState.user && w.uid === wishState.user.uid;
 
     return `
-      <article class="relative rounded-[1.8rem] border p-5 pt-6 shadow-pastel hover:shadow-pastelHover hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-4 ${theme.card}">
+      <article class="relative rounded-[1.8rem] border p-5 pt-6 shadow-pastel hover:shadow-pastelHover hover:-translate-y-0.5 transition-shadow flex flex-col justify-between gap-4 ${theme.card}">
         <span class="absolute -top-2 left-1/2 -translate-x-1/2 w-14 h-4 rounded-full ${theme.tape} opacity-85 shadow-sm"></span>
 
         <p class="text-sm text-cocoa whitespace-pre-line break-words leading-relaxed">
@@ -826,6 +891,8 @@ function renderPublicWall() {
     `;
   }).join("");
 
+  syncDesktopWishWallLock();
+
   gridEl.querySelectorAll("[data-wall-edit]").forEach((btn) => {
     btn.addEventListener("click", () => startEditWish(btn.dataset.wallEdit));
   });
@@ -842,12 +909,7 @@ function renderPublicWall() {
       currentPage: wishState.wallPage,
       totalPages,
       prefix: "wishes",
-      onPageChange: (newPage) => {
-        wishState.wallPage = newPage;
-        renderPublicWall();
-        const y = Math.max(0, Math.round(gridEl.getBoundingClientRect().top + window.scrollY - 84));
-        window.scrollTo(0, y);
-      }
+      onPageChange: changeWishesPage
     });
   }
 }
