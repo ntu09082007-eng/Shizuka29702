@@ -4,8 +4,8 @@
 
 // Danh sách các email Google có quyền Admin (trùng khớp với danh sách trong Firestore Rules)
 window.FORSHI_ADMIN_EMAILS = [
-  "Ntu09082007@gmail.com",
-  "Thuyduy2004npt@gmail.com"
+  "ntu09082007@gmail.com",
+  "thuyduy2004npt@gmail.com"
 ];
 
 // Thông số kết nối dự án Firebase forshi-ea4f8
