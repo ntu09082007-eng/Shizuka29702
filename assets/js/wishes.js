@@ -17,7 +17,7 @@ let lastWishWasDesktop = isWishDesktopViewport();
 // Bộ lọc từ khóa tiêu cực/nhạy cảm cơ bản chặn ngay từ lúc bấm gửi
 const BLOCKED_KEYWORDS = [
   "địt", "đụ", "lồn", "cặc", "buồi", "đéo", "vãi lồn", "vl ", "đm", "đmm", "vcl",
-  "chó đẻ", "súc vật", "ngu", "óc chó", "rác rưởi", "chết đi", "cút đi", "con đĩ", "cc", "con ngu"
+  "chó đẻ", "súc vật", "ngu học", "óc chó", "rác rưởi", "chết đi", "cút đi", "con đĩ", "thằng ngu", "con ngu"
 ];
 
 const NOTE_THEMES = {
@@ -782,14 +782,15 @@ function renderMyWishesPanel() {
 // ==================== TƯỜNG GIẤY NOTE CÔNG KHAI (3x3 LAPTOP · 1x4 ĐIỆN THOẠI · KHÔNG GIẬT) ====================
 function changeWishesPage(newPage) {
   const gridEl = document.getElementById("wish-wall-grid");
+  const paginationEl = document.getElementById("wish-wall-pagination");
   const pageSize = getWishesPageSize();
 
   if (isWishDesktopViewport() && gridEl && gridEl.children.length === pageSize && gridEl.offsetHeight > 0) {
     lockedWishWallMinHeight = gridEl.offsetHeight;
   }
 
-  if (typeof window.scrollToListTopOnPageChange === "function") {
-    window.scrollToListTopOnPageChange(gridEl, () => {
+  if (typeof window.keepPaginationAnchored === "function") {
+    window.keepPaginationAnchored(gridEl, paginationEl, () => {
       wishState.wallPage = newPage;
       renderPublicWall();
     });
