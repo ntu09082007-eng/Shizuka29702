@@ -861,9 +861,11 @@ window.addEventListener("DOMContentLoaded", () => {
 
   window.forshiAuth.onAuthStateChanged(async (user) => {
     wishState.user = user || null;
-    const adminEmail = String(window.FORSHI_ADMIN_EMAIL || "").trim().toLowerCase();
+    const adminList = Array.isArray(window.FORSHI_ADMIN_EMAILS)
+      ? window.FORSHI_ADMIN_EMAILS.map((e) => String(e || "").trim().toLowerCase()).filter(Boolean)
+      : (window.FORSHI_ADMIN_EMAIL ? [String(window.FORSHI_ADMIN_EMAIL).trim().toLowerCase()] : []);
     const userEmail = String((user && user.email) || "").trim().toLowerCase();
-    wishState.isAdmin = Boolean(user && adminEmail && userEmail === adminEmail);
+    wishState.isAdmin = Boolean(user && userEmail && adminList.includes(userEmail));
     await loadWishesData();
   });
 });
