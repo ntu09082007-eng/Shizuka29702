@@ -3,9 +3,14 @@
    ========================================================================= */
 
 // Tường công khai: Laptop 3x3 (9 thẻ/trang), Điện thoại 1x4 (4 thẻ/trang)
-// Lời nhắn bạn đã gửi: Laptop 2 cột x 3 hàng ngang (6 thẻ/trang), Điện thoại 2 cột x 2 hàng ngang (4 thẻ/trang)
+// Lời nhắn bạn đã gửi: Laptop 2 cột x 3 hàng (6 thẻ/trang), Điện thoại 2 cột x 2 hàng (4 thẻ/trang)
+// Hòm thư duyệt Admin: Laptop/Tablet 2 cột x 3 hàng (6 thẻ/trang), Điện thoại 1 cột x 4 hàng (4 thẻ/trang)
 function isWishDesktopViewport() {
   return window.innerWidth >= 1024;
+}
+
+function isAdminTwoColViewport() {
+  return window.innerWidth >= 768;
 }
 
 function getWishesPageSize() {
@@ -16,9 +21,15 @@ function getMyWishesPageSize() {
   return isWishDesktopViewport() ? 6 : 4;
 }
 
+function getAdminWishesPageSize() {
+  return isAdminTwoColViewport() ? 6 : 4;
+}
+
 let lockedWishWallMinHeight = 0;
 let lockedMyWishesMinHeight = 0;
+let lockedAdminMinHeight = 0;
 let lastWishWasDesktop = isWishDesktopViewport();
+let lastAdminWasTwoCol = isAdminTwoColViewport();
 
 // Bộ lọc từ khóa tiêu cực/nhạy cảm cơ bản chặn ngay từ lúc bấm gửi
 const BLOCKED_KEYWORDS = [
@@ -60,6 +71,7 @@ const wishState = {
   myWishes: [],
   adminWishes: [],
   adminFilter: "pending", // pending | approved | hidden | all
+  adminPage: 1,
   myWishesPage: 1,
   wallPage: 1,
   selectedColor: "pink",
@@ -111,6 +123,32 @@ function notifyWish(msg) {
   }
 }
 
+function getFilteredAdminWishes() {
+  return wishState.adminFilter === "all"
+    ? wishState.adminWishes
+    : wishState.adminWishes.filter((w) => w.status === wishState.adminFilter);
+}
+
+function syncDesktopAdminLock() {
+  const gridEl = document.getElementById("wish-admin-grid");
+  if (!gridEl) return;
+
+  const pageSize = getAdminWishesPageSize();
+  const totalPages = Math.max(1, Math.ceil(getFilteredAdminWishes().length / pageSize));
+
+  if (!isWishDesktopViewport() || totalPages <= 1) {
+    gridEl.style.minHeight = "";
+    return;
+  }
+
+  if (gridEl.children.length === pageSize && gridEl.offsetHeight > 0) {
+    lockedAdminMinHeight = gridEl.offsetHeight;
+  }
+  if (lockedAdminMinHeight > 0) {
+    gridEl.style.minHeight = `${lockedAdminMinHeight}px`;
+  }
+}
+
 function syncDesktopMyWishesLock() {
   const gridEl = document.getElementById("wish-my-grid");
   if (!gridEl) return;
@@ -132,6 +170,7 @@ function syncDesktopMyWishesLock() {
 }
 
 function syncDesktopWishWallLock() {
+  syncDesktopAdminLock();
   syncDesktopMyWishesLock();
 
   const gridEl = document.getElementById("wish-wall-grid");
@@ -156,6 +195,8 @@ window.syncDesktopWishWallLock = syncDesktopWishWallLock;
 
 window.addEventListener("resize", () => {
   const nowDesktop = isWishDesktopViewport();
+  const nowAdminTwoCol = isAdminTwoColViewport();
+
   if (nowDesktop !== lastWishWasDesktop) {
     lastWishWasDesktop = nowDesktop;
     lockedWishWallMinHeight = 0;
@@ -166,6 +207,14 @@ window.addEventListener("resize", () => {
     if (myGrid) myGrid.style.minHeight = "";
     renderMyWishesPanel();
     renderPublicWall();
+  }
+
+  if (nowAdminTwoCol !== lastAdminWasTwoCol || nowDesktop !== lastWishWasDesktop) {
+    lastAdminWasTwoCol = nowAdminTwoCol;
+    lockedAdminMinHeight = 0;
+    const adminGrid = document.getElementById("wish-admin-grid");
+    if (adminGrid) adminGrid.style.minHeight = "";
+    renderAdminPanel();
   }
 });
 
@@ -211,6 +260,7 @@ async function loadWishesData() {
     wishState.isLoading = false;
     lockedWishWallMinHeight = 0;
     lockedMyWishesMinHeight = 0;
+    lockedAdminMinHeight = 0;
     renderWishesSection();
   }
 }
@@ -246,6 +296,7 @@ async function signOutForWish() {
   try {
     wishState.editingWishId = null;
     wishState.myWishesPage = 1;
+    wishState.adminPage = 1;
     await window.forshiAuth.signOut();
     notifyWish("Đã đăng xuất tài khoản Google.");
   } catch (err) {
@@ -329,6 +380,7 @@ async function handleWishSubmit(e) {
       });
 
       wishState.myWishesPage = 1;
+      wishState.adminPage = 1;
       notifyWish(
         wishState.isAdmin
           ? "Đã đăng lời chúc lên tường! 🎀"
@@ -602,7 +654,27 @@ function renderComposerCard() {
   });
 }
 
-// ==================== BẢNG KIỂM DUYỆT RIÊNG CHO ADMIN ====================
+// ==================== BẢNG KIỂM DUYỆT RIÊNG CHO ADMIN (2 CỘT x 3 HÀNG LAPTOP · 1 CỘT x 4 HÀNG MOBILE) ====================
+function changeAdminWishesPage(newPage) {
+  const panelEl = document.getElementById("wish-admin-panel");
+  const gridEl = document.getElementById("wish-admin-grid");
+  const pageSize = getAdminWishesPageSize();
+
+  if (isWishDesktopViewport() && gridEl && gridEl.children.length === pageSize && gridEl.offsetHeight > 0) {
+    lockedAdminMinHeight = gridEl.offsetHeight;
+  }
+
+  if (typeof window.scrollToListTopOnPageChange === "function") {
+    window.scrollToListTopOnPageChange(panelEl, () => {
+      wishState.adminPage = newPage;
+      renderAdminPanel();
+    });
+  } else {
+    wishState.adminPage = newPage;
+    renderAdminPanel();
+  }
+}
+
 function renderAdminPanel() {
   const panel = document.getElementById("wish-admin-panel");
   if (!panel) return;
@@ -629,12 +701,17 @@ function renderAdminPanel() {
     { key: "all", label: `📋 Tất cả (${counts.all})` }
   ];
 
-  const list = wishState.adminFilter === "all"
-    ? wishState.adminWishes
-    : wishState.adminWishes.filter((w) => w.status === wishState.adminFilter);
+  const list = getFilteredAdminWishes();
+  const pageSize = getAdminWishesPageSize();
+  const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+  if (wishState.adminPage > totalPages) wishState.adminPage = totalPages;
+  if (wishState.adminPage < 1) wishState.adminPage = 1;
+
+  const start = (wishState.adminPage - 1) * pageSize;
+  const pageItems = list.slice(start, start + pageSize);
 
   panel.innerHTML = `
-    <div class="rounded-[2rem] bg-white border-2 border-roseWarm/60 shadow-pastelHover p-5 sm:p-6 space-y-4">
+    <div class="rounded-[2rem] bg-white border-2 border-roseWarm/60 shadow-pastelHover p-4 sm:p-6 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-roseWarm text-white text-[11px] font-extrabold">
@@ -663,58 +740,67 @@ function renderAdminPanel() {
         `).join("")}
       </div>
 
-      <div class="space-y-3">
-        ${list.length === 0 ? `
-          <div class="rounded-2xl bg-blush p-6 text-center text-xs sm:text-sm font-semibold text-cocoaLight">
-            ${wishState.adminFilter === "pending"
-              ? "Tuyệt vời! Hiện không có lời nhắn nào đang chờ duyệt cả 🎀"
-              : "Chưa có lời nhắn nào trong mục này."}
-          </div>
-        ` : list.map((w) => {
-          const statusBadge =
-            w.status === "approved"
-              ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold">✅ Đã duyệt</span>`
-              : (w.status === "hidden"
-                ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-[10px] font-extrabold">🙈 Đã ẩn</span>`
-                : `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-extrabold">⏳ Chờ duyệt${w.isEdited ? " (Mới sửa)" : ""}</span>`);
+      ${list.length === 0 ? `
+        <div class="rounded-2xl bg-blush p-6 text-center text-xs sm:text-sm font-semibold text-cocoaLight">
+          ${wishState.adminFilter === "pending"
+            ? "Tuyệt vời! Hiện không có lời nhắn nào đang chờ duyệt cả 🎀"
+            : "Chưa có lời nhắn nào trong mục này."}
+        </div>
+      ` : `
+        <div id="wish-admin-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 content-start items-stretch">
+          ${pageItems.map((w) => {
+            const statusBadge =
+              w.status === "approved"
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold shrink-0">✅ Đã duyệt</span>`
+                : (w.status === "hidden"
+                  ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-[10px] font-extrabold shrink-0">🙈 Đã ẩn</span>`
+                  : `<span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[10px] font-extrabold shrink-0">⏳ Chờ duyệt${w.isEdited ? " (Mới sửa)" : ""}</span>`);
 
-          return `
-            <div class="rounded-2xl bg-blush/70 border border-pastelPink/60 p-4 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-display font-bold text-sm text-cocoa">${escapeWishHTML(w.authorName)}</span>
-                  <span class="text-[11px] text-cocoaLight">(${escapeWishHTML(w.email || "ẩn email")})</span>
-                  ${statusBadge}
+            return `
+              <div class="rounded-2xl bg-blush/70 border border-pastelPink/60 p-4 flex flex-col justify-between gap-2.5 min-w-0">
+                <div class="space-y-2 min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span class="font-display font-bold text-sm text-cocoa truncate max-w-[160px]">${escapeWishHTML(w.authorName)}</span>
+                      ${statusBadge}
+                    </div>
+                    <span class="text-[11px] font-bold text-cocoaLight shrink-0">📅 ${formatWishDate(w)}</span>
+                  </div>
+
+                  <p class="text-[11px] text-cocoaLight truncate" title="${escapeWishHTML(w.email || "ẩn email")}">
+                    ${escapeWishHTML(w.email || "ẩn email")}
+                  </p>
+
+                  <p class="text-sm text-cocoa whitespace-pre-line break-words leading-relaxed bg-white rounded-xl p-3 border border-pastelPink/40">
+                    ${escapeWishHTML(w.message)}
+                  </p>
                 </div>
-                <span class="text-[11px] font-bold text-cocoaLight">📅 ${formatWishDate(w)}</span>
-              </div>
 
-              <p class="text-sm text-cocoa whitespace-pre-line break-words leading-relaxed bg-white rounded-xl p-3 border border-pastelPink/40">
-                ${escapeWishHTML(w.message)}
-              </p>
-
-              <div class="flex flex-wrap items-center justify-end gap-2">
-                ${w.status !== "approved" ? `
-                  <button type="button" data-admin-approve="${w.id}"
-                    class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors">
-                    ✅ Duyệt lên tường
+                <div class="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                  ${w.status !== "approved" ? `
+                    <button type="button" data-admin-approve="${w.id}"
+                      class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors">
+                      ✅ Duyệt lên tường
+                    </button>
+                  ` : ""}
+                  ${w.status !== "hidden" ? `
+                    <button type="button" data-admin-hide="${w.id}"
+                      class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition-colors">
+                      🙈 Ẩn bài
+                    </button>
+                  ` : ""}
+                  <button type="button" data-admin-delete="${w.id}"
+                    class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold transition-colors">
+                    🗑️ Xóa
                   </button>
-                ` : ""}
-                ${w.status !== "hidden" ? `
-                  <button type="button" data-admin-hide="${w.id}"
-                    class="px-3.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition-colors">
-                    🙈 Ẩn bài
-                  </button>
-                ` : ""}
-                <button type="button" data-admin-delete="${w.id}"
-                  class="px-3.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold transition-colors">
-                  🗑️ Xóa
-                </button>
+                </div>
               </div>
-            </div>
-          `;
-        }).join("")}
-      </div>
+            `;
+          }).join("")}
+        </div>
+
+        <div id="wish-admin-pagination" class="pt-1 flex items-center justify-center"></div>
+      `}
     </div>
   `;
 
@@ -723,6 +809,8 @@ function renderAdminPanel() {
   panel.querySelectorAll("[data-admin-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       wishState.adminFilter = btn.dataset.adminFilter;
+      wishState.adminPage = 1;
+      lockedAdminMinHeight = 0;
       renderAdminPanel();
     });
   });
@@ -736,6 +824,23 @@ function renderAdminPanel() {
   panel.querySelectorAll("[data-admin-delete]").forEach((btn) => {
     btn.addEventListener("click", () => deleteWishById(btn.dataset.adminDelete));
   });
+
+  const adminGrid = document.getElementById("wish-admin-grid");
+  if (adminGrid) {
+    adminGrid.style.overflowAnchor = "none";
+    syncDesktopAdminLock();
+  }
+
+  const adminPaginationEl = document.getElementById("wish-admin-pagination");
+  if (list.length > 0 && adminPaginationEl && typeof window.renderSmartPagination === "function") {
+    window.renderSmartPagination({
+      containerEl: adminPaginationEl,
+      currentPage: wishState.adminPage,
+      totalPages,
+      prefix: "admin-wishes",
+      onPageChange: changeAdminWishesPage
+    });
+  }
 }
 
 // ==================== LỜI NHẮN BẠN ĐÃ GỬI (2 CỘT x 3 HÀNG LAPTOP · 2 CỘT x 2 HÀNG ĐIỆN THOẠI) ====================
