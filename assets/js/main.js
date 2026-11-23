@@ -4,7 +4,6 @@
 
 const MATCH_PAGE_SIZE = 5;   // Lịch sử thi đấu: 1 cột x 5 hàng (cả Laptop & Điện thoại)
 const GALLERY_PAGE_SIZE = 6; // Thư viện ảnh: 6 ảnh / 1 trang (2x3 mobile, 3x2 laptop)
-const MEDIA_PAGE_SIZE = 6;   // Sự kiện, Trailer & Job: 6 thẻ / 1 trang (2 hàng x 3 cột laptop)
 const VALID_TABS = ["ho-so", "thanh-tich", "thu-vien", "su-kien", "tiktok-live", "loi-nhan"];
 
 const state = {
@@ -30,7 +29,6 @@ const state = {
   lightboxIndex: 0
 };
 
-// Tắt scroll-anchoring mặc định của trình duyệt để tự neo vị trí chuẩn xác khi đổi trang
 document.documentElement.style.overflowAnchor = "none";
 
 function formatDateKey(year, monthIndex, day) {
@@ -74,38 +72,46 @@ function showToast(message) {
 }
 window.showToast = showToast;
 
-// ==================== NEO CHẶT THANH PHÂN TRANG — KHÔNG GIẬT LÊN XUỐNG ====================
+// ==================== CHUYỂN TRANG ĐƯA LÊN ĐẦU DANH SÁCH (KHÔNG GIẬT SAFARI) ====================
 function isDesktopViewport() {
   return window.innerWidth >= 1024;
 }
 
-function keepPaginationAnchored(gridEl, paginationEl, renderFn) {
+// Điện thoại (< 768px): 1 cột x 5 hàng = 5 sự kiện/trang · Laptop/Tablet: 6 sự kiện/trang
+function getMediaPageSize() {
+  return window.innerWidth < 768 ? 5 : 6;
+}
+
+function scrollToListTopOnPageChange(listEl, renderFn) {
+  if (!listEl) {
+    renderFn();
+    return;
+  }
+
   const desktop = isDesktopViewport();
-  const beforeTop = paginationEl ? paginationEl.getBoundingClientRect().top : null;
+  const rectBefore = listEl.getBoundingClientRect();
+  const targetY = Math.max(0, Math.round(rectBefore.top + window.scrollY - 80));
+  const shouldScrollUp = !desktop || rectBefore.top < 72;
+
+  // Giữ tạm chiều cao cũ trong đúng 1 khung hình để Safari không tự co giật khi đổi số lượng thẻ
+  const prevHeight = listEl.offsetHeight;
+  if (!desktop && prevHeight > 0) {
+    listEl.style.minHeight = `${prevHeight}px`;
+  }
 
   renderFn();
 
-  if (!paginationEl || beforeTop === null) return;
-
-  if (!desktop && gridEl) {
-    gridEl.style.minHeight = "";
+  if (shouldScrollUp) {
+    window.scrollTo(0, targetY);
   }
 
-  const afterTop = paginationEl.getBoundingClientRect().top;
-  const diff = afterTop - beforeTop;
-
-  if (Math.abs(diff) > 0.5) {
-    const targetScrollY = window.scrollY + diff;
-    if (targetScrollY < 0 && gridEl) {
-      // Nếu trang cuối ít thẻ làm tổng chiều cao trang bị hụt, bù đúng khoảng thiếu để thanh nút đứng im tuyệt đối
-      gridEl.style.minHeight = `${Math.ceil(gridEl.offsetHeight + Math.abs(targetScrollY))}px`;
-      window.scrollTo(0, 0);
-    } else {
-      window.scrollTo(0, Math.round(targetScrollY));
-    }
+  if (!desktop) {
+    requestAnimationFrame(() => {
+      listEl.style.minHeight = "";
+    });
   }
 }
-window.keepPaginationAnchored = keepPaginationAnchored;
+window.scrollToListTopOnPageChange = scrollToListTopOnPageChange;
 
 // ==================== BỘ PHÂN TRANG TỐI GIẢN "COMPACT PILL" (← Trang [1] / 3 →) ====================
 function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, onPageChange }) {
@@ -113,7 +119,6 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
 
   const isFirst = currentPage <= 1;
   const isLast = currentPage >= totalPages;
-  const canJump = totalPages > 1;
 
   containerEl.innerHTML = `
     <div class="inline-flex items-center gap-3 sm:gap-4 bg-white/95 px-2.5 sm:px-3 py-2 rounded-full border border-pastelPink/60 shadow-sm select-none">
@@ -129,16 +134,10 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
       <div class="flex items-center gap-1.5 px-1 text-xs sm:text-sm font-extrabold text-cocoaLight whitespace-nowrap">
         <span>Trang</span>
         <span id="${prefix}-page-jump-wrap" class="inline-flex items-center">
-          ${canJump ? `
-            <button id="${prefix}-page-jump-btn" type="button" title="Bấm để nhập số trang muốn nhảy tới"
-              class="min-w-[1.8rem] px-2 py-0.5 rounded-lg bg-blushSoft hover:bg-pastelPink/60 text-roseWarm font-display font-extrabold text-sm transition-colors cursor-pointer">
-              ${currentPage}
-            </button>
-          ` : `
-            <span class="min-w-[1.8rem] px-2 py-0.5 rounded-lg bg-blushSoft text-roseWarm font-display font-extrabold text-sm text-center inline-block">
-              ${currentPage}
-            </span>
-          `}
+          <button id="${prefix}-page-jump-btn" type="button" title="Bấm để nhập số trang muốn nhảy tới"
+            class="min-w-[1.8rem] px-2 py-0.5 rounded-lg bg-blushSoft hover:bg-pastelPink/60 text-roseWarm font-display font-extrabold text-sm transition-colors cursor-pointer">
+            ${currentPage}
+          </button>
         </span>
         <span>/</span>
         <span class="text-cocoa">${totalPages}</span>
@@ -163,6 +162,7 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
     if (currentPage < totalPages) onPageChange(currentPage + 1);
   });
 
+  // Luôn cho bấm vào số trang hiện tại để mở ô nhập số (kể cả khi đang là Trang 1 / 1)
   const jumpBtn = document.getElementById(`${prefix}-page-jump-btn`);
   const jumpWrap = document.getElementById(`${prefix}-page-jump-wrap`);
   if (jumpBtn && jumpWrap) {
@@ -185,6 +185,9 @@ function renderSmartPagination({ containerEl, currentPage, totalPages, prefix, o
 
         const parsed = parseInt(input.value, 10);
         if (shouldJump && !Number.isNaN(parsed)) {
+          if (parsed > totalPages) {
+            showToast(`Hiện chỉ có ${totalPages} trang thôi nhé! 🎀`);
+          }
           const clamped = Math.min(totalPages, Math.max(1, parsed));
           if (clamped !== currentPage) {
             onPageChange(clamped);
@@ -504,7 +507,7 @@ function getFilteredMatches() {
       if (state.matchOnlyMvp && !m.shizukaMvp) return false;
       return true;
     })
-    .sort((a, b) => getSortableDateKey(a).localeCompare(getSortableDateKey(b))); // Quá khứ -> Hiện tại
+    .sort((a, b) => getSortableDateKey(a).localeCompare(getSortableDateKey(b)));
 }
 
 function syncDesktopMatchLock() {
@@ -528,13 +531,12 @@ function syncDesktopMatchLock() {
 
 function changeMatchPage(newPage) {
   const listEl = document.getElementById("match-history-list");
-  const paginationEl = document.getElementById("match-pagination");
 
   if (isDesktopViewport() && listEl && listEl.children.length === MATCH_PAGE_SIZE && !state.expandedMatchId && listEl.offsetHeight > 0) {
     lockedMatchGridMinHeight = listEl.offsetHeight;
   }
 
-  keepPaginationAnchored(listEl, paginationEl, () => {
+  scrollToListTopOnPageChange(listEl, () => {
     state.matchPage = newPage;
     state.expandedMatchId = null;
     renderMatchHistory();
@@ -737,11 +739,12 @@ let lockedGridMinHeight = 0;
 let lockedMediaGridMinHeight = 0;
 let lastViewportWidth = window.innerWidth;
 let lastWasDesktop = isDesktopViewport();
+let lastMediaPageSize = getMediaPageSize();
 
 function getFilteredGallery() {
   return GALLERY_DATA
     .filter(g => state.galleryFilter === "Tất cả" || g.category === state.galleryFilter)
-    .sort((a, b) => getSortableDateKey(b).localeCompare(getSortableDateKey(a))); // Mới nhất -> Quá khứ
+    .sort((a, b) => getSortableDateKey(b).localeCompare(getSortableDateKey(a)));
 }
 
 function syncDesktopGalleryLock() {
@@ -765,7 +768,12 @@ function syncDesktopGalleryLock() {
 
 window.addEventListener("resize", () => {
   const nowDesktop = isDesktopViewport();
-  if (Math.abs(window.innerWidth - lastViewportWidth) > 40 || nowDesktop !== lastWasDesktop) {
+  const nowMediaPageSize = getMediaPageSize();
+  if (
+    Math.abs(window.innerWidth - lastViewportWidth) > 40 ||
+    nowDesktop !== lastWasDesktop ||
+    nowMediaPageSize !== lastMediaPageSize
+  ) {
     lastViewportWidth = window.innerWidth;
     lastWasDesktop = nowDesktop;
 
@@ -787,20 +795,24 @@ window.addEventListener("resize", () => {
     if (mediaGrid) {
       lockedMediaGridMinHeight = 0;
       mediaGrid.style.minHeight = "";
-      if (state.activeTab === "su-kien") syncDesktopMediaLock();
+      if (nowMediaPageSize !== lastMediaPageSize) {
+        lastMediaPageSize = nowMediaPageSize;
+        renderMediaActivities();
+      } else if (state.activeTab === "su-kien") {
+        syncDesktopMediaLock();
+      }
     }
   }
 });
 
 function changeGalleryPage(newPage) {
   const grid = document.getElementById("gallery-grid");
-  const paginationEl = document.getElementById("gallery-pagination");
 
   if (isDesktopViewport() && grid && grid.children.length === GALLERY_PAGE_SIZE && grid.offsetHeight > 0) {
     lockedGridMinHeight = grid.offsetHeight;
   }
 
-  keepPaginationAnchored(grid, paginationEl, () => {
+  scrollToListTopOnPageChange(grid, () => {
     state.galleryPage = newPage;
     renderGallery();
   });
@@ -923,7 +935,7 @@ function updateLightboxView() {
   document.getElementById("lightbox-caption").textContent = item.caption || "";
 }
 
-// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB (MỚI NHẤT → QUÁ KHỨ) ====================
+// ==================== 5. LỊCH SÁNG ĐÈN & KHO SỰ KIỆN, TRAILER, JOB (1x5 MOBILE · 3x2 LAPTOP) ====================
 function renderGlowingCalendar({ containerId, titleId, year, month, dataMap, selectedKey, onSelect, prefixTitle = "" }) {
   const grid = document.getElementById(containerId);
   const title = document.getElementById(titleId);
@@ -1172,21 +1184,22 @@ function getFilteredMediaActivities() {
       if (state.mediaYear !== "Tất cả" && item.year !== state.mediaYear) return false;
       return true;
     })
-    .sort((a, b) => getSortableDateKey(b).localeCompare(getSortableDateKey(a))); // Mới nhất -> Quá khứ
+    .sort((a, b) => getSortableDateKey(b).localeCompare(getSortableDateKey(a)));
 }
 
 function syncDesktopMediaLock() {
   const gridEl = document.getElementById("media-activities-grid");
   if (!gridEl) return;
 
-  const totalPages = Math.max(1, Math.ceil(getFilteredMediaActivities().length / MEDIA_PAGE_SIZE));
+  const pageSize = getMediaPageSize();
+  const totalPages = Math.max(1, Math.ceil(getFilteredMediaActivities().length / pageSize));
 
   if (!isDesktopViewport() || totalPages <= 1) {
     gridEl.style.minHeight = "";
     return;
   }
 
-  if (gridEl.children.length === MEDIA_PAGE_SIZE && gridEl.offsetHeight > 0) {
+  if (gridEl.children.length === pageSize && gridEl.offsetHeight > 0) {
     lockedMediaGridMinHeight = gridEl.offsetHeight;
   }
   if (lockedMediaGridMinHeight > 0) {
@@ -1196,13 +1209,13 @@ function syncDesktopMediaLock() {
 
 function changeMediaPage(newPage) {
   const gridEl = document.getElementById("media-activities-grid");
-  const paginationEl = document.getElementById("media-pagination");
+  const pageSize = getMediaPageSize();
 
-  if (isDesktopViewport() && gridEl && gridEl.children.length === MEDIA_PAGE_SIZE && gridEl.offsetHeight > 0) {
+  if (isDesktopViewport() && gridEl && gridEl.children.length === pageSize && gridEl.offsetHeight > 0) {
     lockedMediaGridMinHeight = gridEl.offsetHeight;
   }
 
-  keepPaginationAnchored(gridEl, paginationEl, () => {
+  scrollToListTopOnPageChange(gridEl, () => {
     state.mediaPage = newPage;
     renderMediaActivities();
   });
@@ -1240,12 +1253,13 @@ function renderMediaActivities() {
   }
 
   const filtered = getFilteredMediaActivities();
-  const totalPages = Math.max(1, Math.ceil(filtered.length / MEDIA_PAGE_SIZE));
+  const pageSize = getMediaPageSize();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   if (state.mediaPage > totalPages) state.mediaPage = totalPages;
   if (state.mediaPage < 1) state.mediaPage = 1;
 
-  const startIndex = (state.mediaPage - 1) * MEDIA_PAGE_SIZE;
-  const pageItems = filtered.slice(startIndex, startIndex + MEDIA_PAGE_SIZE);
+  const startIndex = (state.mediaPage - 1) * pageSize;
+  const pageItems = filtered.slice(startIndex, startIndex + pageSize);
 
   if (gridEl) {
     gridEl.style.overflowAnchor = "none";
