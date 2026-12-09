@@ -86,10 +86,10 @@
   <!-- ==================== THANH ĐIỀU HƯỚNG (STICKY NAVBAR) ==================== -->
   <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-pastelPink/40 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
+      <div class="flex items-center justify-between gap-2 h-16">
 
         <!-- Logo thương hiệu forshi + nơ Hello Kitty tối giản -->
-        <a href="#ho-so" data-tab-target="ho-so" class="flex items-center gap-2.5 group focus:outline-none">
+        <a href="#ho-so" data-tab-target="ho-so" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blushSoft to-pastelPink/70 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
             <svg class="w-7 h-7" viewBox="0 0 64 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M27 22C21 12 10 8 6 15C2 22 6 33 13 34C20 35 25 28 27 22Z" fill="#E57399" stroke="#C9547C" stroke-width="2.5" stroke-linejoin="round"/>
@@ -106,25 +106,36 @@
           </div>
         </a>
 
-        <!-- Menu Desktop (Đã ẩn tạm Âm nhạc, thay bằng Lời nhắn) -->
-        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
-          <a href="#ho-so" data-tab-target="ho-so" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Hồ sơ</a>
-          <a href="#thanh-tich" data-tab-target="thanh-tich" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Thành tích</a>
-          <a href="#thu-vien" data-tab-target="thu-vien" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Thư viện ảnh</a>
-          <a href="#su-kien" data-tab-target="su-kien" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Sự kiện</a>
-          <a href="#tiktok-live" data-tab-target="tiktok-live" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors flex items-center gap-1.5">
-            <span id="nav-live-dot" class="w-2 h-2 rounded-full bg-pastelPink"></span>
-            TikTok Live
-          </a>
-          <a href="#loi-nhan" data-tab-target="loi-nhan" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Lời nhắn</a>
-        </nav>
+        <!-- Menu Desktop + Nút loa bật/tắt giọng Shi -->
+        <div class="flex items-center gap-1.5 lg:gap-2">
+          <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+            <a href="#ho-so" data-tab-target="ho-so" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Hồ sơ</a>
+            <a href="#thanh-tich" data-tab-target="thanh-tich" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Thành tích</a>
+            <a href="#thu-vien" data-tab-target="thu-vien" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Thư viện ảnh</a>
+            <a href="#su-kien" data-tab-target="su-kien" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Sự kiện</a>
+            <a href="#tiktok-live" data-tab-target="tiktok-live" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors flex items-center gap-1.5">
+              <span id="nav-live-dot" class="w-2 h-2 rounded-full bg-pastelPink"></span>
+              TikTok Live
+            </a>
+            <a href="#loi-nhan" data-tab-target="loi-nhan" class="nav-tab-link px-3.5 py-2 rounded-full text-sm font-bold transition-colors">Lời nhắn</a>
+          </nav>
 
-        <!-- Nút mở menu trên Mobile -->
-        <button id="mobile-menu-btn" type="button" aria-label="Mở menu" class="md:hidden p-2.5 rounded-2xl bg-blushSoft text-roseWarm hover:bg-pastelPink/40 transition-colors">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </button>
+          <!-- Nút bật/tắt giọng Shi -->
+          <button id="shi-sound-toggle" type="button" aria-label="Bật hoặc tắt giọng Shi" title="Bật / Tắt giọng Shi"
+            class="w-9 h-9 rounded-full flex items-center justify-center shadow-sm transition-all cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 9l5 6M21 9l-5 6" />
+            </svg>
+          </button>
+
+          <!-- Nút mở menu trên Mobile -->
+          <button id="mobile-menu-btn" type="button" aria-label="Mở menu" class="md:hidden p-2.5 rounded-2xl bg-blushSoft text-roseWarm hover:bg-pastelPink/40 transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -439,44 +450,70 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 6: HÒM THƯ & TƯỜNG LỜI CHÚC GỬI SHIZUKA ==================== -->
+    <!-- ==================== TAB 6: SECRET MAILBOX & TƯỜNG LỜI CHÚC GỬI SHIZUKA ==================== -->
     <section id="loi-nhan" data-tab-panel="loi-nhan" class="hidden py-8 sm:py-12 space-y-8">
-      <div class="text-center max-w-2xl mx-auto space-y-2">
-        <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-roseWarm bg-white px-3.5 py-1.5 rounded-full border border-pastelPink/50 shadow-sm">
-          <span>💌</span> Hòm thư gửi Shizuka
+      <!-- Tiêu đề & Đồng hồ đếm ngược -->
+      <div class="text-center max-w-2xl mx-auto space-y-4">
+        <div class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-roseWarm bg-white px-3.5 py-1.5 rounded-full border border-pastelPink/60 shadow-sm">
+          <span>💌</span> Secret Mailbox
         </div>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-cocoa">
-          Tường Lời Chúc Dành Riêng Cho Shi 🎀
+
+        <h2 class="font-display text-2xl sm:text-4xl font-bold text-cocoa leading-tight">
+          Gửi Lời Chúc Đến Shizuka 🎀
         </h2>
-        <p class="text-sm text-cocoaLight leading-relaxed">
-          Gửi một mẩu giấy note ấm áp cổ vũ tinh thần cho <strong class="text-roseWarm">Shizuka</strong> nhé! Mỗi lời nhắn sẽ được kiểm duyệt nhẹ nhàng trước khi dán lên tường để nơi này luôn ngập tràn năng lượng tích cực.
+
+        <p class="text-xs sm:text-sm text-cocoaLight leading-relaxed">
+          Mỗi mảnh giấy nhỏ là một món quà tinh thần gửi đến <strong class="text-roseWarm">Shizuka</strong> nhân dịp Giáng Sinh.
+          Tất cả đều được gói ghém cẩn thận và sẽ đồng loạt được hé mở vào đúng <strong class="text-cocoa">00:00 ngày 24/12</strong>.
         </p>
+
+        <!-- Hộp đồng hồ đếm ngược 4 ô -->
+        <div id="hero-countdown-box" class="pt-1"></div>
       </div>
 
+      <!-- Thông báo nếu chưa điền Firebase Config -->
       <div id="wish-setup-notice" class="hidden rounded-[2rem] bg-white border-2 border-dashed border-pastelPink p-8 text-center space-y-2">
         <div class="text-3xl">🔧</div>
         <h3 class="font-display text-lg font-bold text-cocoa">Hòm thư đang chờ kết nối Firebase</h3>
         <p class="text-xs sm:text-sm text-cocoaLight">
-          Admin hãy điền thông số <code class="px-1.5 py-0.5 rounded bg-blushSoft text-roseDeep">FIREBASE_CONFIG</code> trong file <code class="px-1.5 py-0.5 rounded bg-blushSoft text-roseDeep">assets/js/firebase-config.js</code> để kích hoạt nút Đăng nhập Google &amp; Hòm thư nhé!
+          Admin hãy điền thông số <code class="px-1.5 py-0.5 rounded bg-blushSoft text-roseDeep">FIREBASE_CONFIG</code> trong file <code class="px-1.5 py-0.5 rounded bg-blushSoft text-roseDeep">assets/js/firebase-config.js</code> để kích hoạt hòm thư nhé!
         </p>
       </div>
 
+      <!-- Khu vực tính năng chính -->
       <div id="wish-main-content" class="space-y-8">
+        <!-- Khung viết lời chúc -->
         <div id="wish-composer-card"></div>
+
+        <!-- Bảng kiểm duyệt riêng cho Admin -->
         <div id="wish-admin-panel" class="hidden"></div>
+
+        <!-- Lời chúc bạn đã gửi -->
         <div id="wish-my-list-panel" class="hidden"></div>
 
+        <!-- Tường giấy note công khai -->
         <div class="space-y-5 pt-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-display text-xl sm:text-2xl font-bold text-cocoa flex items-center gap-2">
-              <span>🌸</span> Tường giấy note gửi Shi
-            </h3>
-            <span id="wish-wall-count" class="px-3.5 py-1 rounded-full bg-white border border-pastelPink/60 text-xs font-extrabold text-roseWarm shadow-sm">
-              0 lời chúc
-            </span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-cocoa flex items-center gap-2">
+                <span>🌸</span> Góc Nhỏ Của Shizuka
+              </h3>
+              <span id="wish-wall-count" class="px-3 py-1 rounded-full bg-white border border-pastelPink/60 text-xs font-extrabold text-roseWarm shadow-sm">
+                0 lời chúc
+              </span>
+            </div>
+
+            <!-- Ô tìm kiếm theo tên người gửi -->
+            <div class="relative w-full sm:w-72">
+              <svg class="w-4 h-4 text-cocoaLight/70 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" />
+              </svg>
+              <input id="wish-search-input" type="search" placeholder="Tìm tên người gửi..."
+                class="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-pastelPink/60 text-xs sm:text-sm font-semibold text-cocoa placeholder:text-cocoaLight/60 shadow-sm focus:outline-none focus:border-roseWarm transition-colors" />
+            </div>
           </div>
 
-          <div id="wish-wall-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-2"></div>
+          <div id="wish-wall-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-2"></div>
           <div id="wish-wall-pagination" class="pt-2 flex items-center justify-center"></div>
         </div>
       </div>
@@ -526,23 +563,100 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL ĐĂNG NHẬP GOOGLE ==================== -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-berryDark/50 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-md rounded-[2rem] bg-white border border-pastelPink/70 shadow-2xl p-6 sm:p-8 text-center space-y-5 animate-fadeInUp">
+      <button id="login-modal-close" type="button" aria-label="Đóng"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-blushSoft hover:bg-pastelPink/50 text-cocoa flex items-center justify-center transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-blushSoft border border-pastelPink/70 flex items-center justify-center text-2xl shadow-sm">
+        💌
+      </div>
+
+      <div class="space-y-1.5">
+        <h3 class="font-display text-lg sm:text-xl font-bold text-cocoa">
+          Đăng nhập Google để viết lời chúc
+        </h3>
+        <p class="text-xs sm:text-sm text-cocoaLight leading-relaxed">
+          Xác thực 1 chạm bằng tài khoản Google, giúp bạn chỉnh sửa hoặc xoá lời chúc của chính mình bất cứ lúc nào.
+        </p>
+      </div>
+
+      <button id="modal-google-login-btn" type="button"
+        class="w-full inline-flex items-center justify-center gap-3 px-6 py-3 rounded-2xl bg-white hover:bg-blushSoft border-2 border-pastelPink text-cocoa font-display font-bold text-sm shadow-pastel hover:shadow-pastelHover transition-all cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        </svg>
+        <span>Tiếp tục với Google</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== POPUP ĐỌC TRỌN BỘ LỜI CHÚC (CÓ LẬT THƯ TRƯỚC / TIẾP) ==================== -->
+  <div id="wish-reader-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-berryDark/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div id="wish-reader-card" class="relative w-full max-w-2xl max-h-[85vh] flex flex-col rounded-[2rem] border shadow-2xl overflow-hidden animate-fadeInUp">
+      <div class="flex items-center justify-between gap-3 px-6 py-4 border-b border-black/5 bg-white/65 backdrop-blur-sm shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="reader-icon" class="text-xl shrink-0 hidden"></span>
+          <div class="min-w-0">
+            <h3 id="reader-author" class="font-display font-bold text-base sm:text-lg text-cocoa truncate">Tên người gửi</h3>
+            <p id="reader-date" class="text-[11px] font-bold text-cocoaLight">24/12/2026</p>
+          </div>
+        </div>
+        <button id="reader-close-btn" type="button" aria-label="Đóng"
+          class="w-9 h-9 rounded-full bg-white/90 hover:bg-white text-cocoa flex items-center justify-center shadow-sm transition-transform hover:scale-105 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="reader-scroll-body" class="p-6 overflow-y-auto pastel-scroll flex-1">
+        <p id="reader-message" class="text-sm sm:text-base text-cocoa whitespace-pre-line break-words leading-relaxed"></p>
+      </div>
+
+      <!-- Thanh lật thư trước / tiếp -->
+      <div id="reader-nav-bar" class="hidden items-center justify-between gap-2 px-5 py-3.5 border-t border-black/5 bg-white/65 backdrop-blur-sm shrink-0">
+        <button id="reader-prev-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white disabled:opacity-35 disabled:pointer-events-none text-cocoa border border-black/10 text-xs font-extrabold shadow-sm transition-all cursor-pointer">
+          <span>←</span>
+          <span>Thư trước</span>
+        </button>
+        <span id="reader-counter" class="text-xs font-extrabold text-cocoaLight">1 / 1</span>
+        <button id="reader-next-btn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white disabled:opacity-35 disabled:pointer-events-none text-cocoa border border-black/10 text-xs font-extrabold shadow-sm transition-all cursor-pointer">
+          <span>Thư tiếp</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST THÔNG BÁO NHẸ NHÀNG ==================== -->
-  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-white border border-pastelPink shadow-pastelHover text-sm font-bold text-cocoa">
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-white border border-pastelPink shadow-pastelHover text-xs sm:text-sm font-bold text-cocoa max-w-sm">
     <span>🎀</span>
     <span id="toast-message">Thông báo</span>
   </div>
 
-  <!-- Thư viện Supabase & Firebase CDN -->
+  <!-- Thư viện Supabase, Firebase & EmojiMart CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/emoji-mart@5.6.0/dist/browser.js"></script>
 
   <!-- Các file JS chia tách gọn gàng -->
   <script src="./assets/js/config.js"></script>
   <script src="./assets/js/api.js"></script>
   <script src="./assets/js/main.js"></script>
   <script src="./assets/js/firebase-config.js"></script>
-  <script src="./assets/js/wishes.js"></script>
+  <script src="./assets/js/wishes.js?v=8"></script>
 </body>
 </html>
