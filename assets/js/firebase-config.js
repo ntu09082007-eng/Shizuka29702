@@ -1,22 +1,24 @@
 /* =========================================================================
-   CẤU HÌNH FIREBASE CHO TÍNH NĂNG HÒM THƯ LỜI CHÚC GỬI SHIZUKA
+   CẤU HÌNH FIREBASE — HÒM THƯ LỜI CHÚC GỬI SHIZUKA (MỞ KHOÁ 24.12)
    ========================================================================= */
 
-// Danh sách các email Google có quyền Admin (trùng khớp với danh sách trong Firestore Rules)
+// Danh sách email Google có quyền Admin (viết chữ thường trùng khớp Firestore Rules)
 window.FORSHI_ADMIN_EMAILS = [
   "ntu09082007@gmail.com",
   "thuyduy2004npt@gmail.com"
 ];
 
-// Thông số kết nối dự án Firebase forshi-ea4f8
+// Mốc mở khoá công khai: 00:00 ngày 24/12/2026 theo giờ Việt Nam (GMT+7)
+window.FORSHI_UNLOCK_ISO = "2026-12-24T00:00:00+07:00";
+
+// Thông số kết nối dự án Firebase shizuka29702
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyBvMUe7llwKu_bkqPb9gnxITSjMF_wHQP4",
-  authDomain: "forshi-ea4f8.firebaseapp.com",
-  projectId: "forshi-ea4f8",
-  storageBucket: "forshi-ea4f8.firebasestorage.app",
-  messagingSenderId: "95054072089",
-  appId: "1:95054072089:web:ce2c216c5f3f09a6fd9d88",
-  measurementId: "G-X7LCCNPHPX"
+  apiKey: "AIzaSyBejmxDq-7f2EEQOYcmXbiW6rIv9FxkxuQ",
+  authDomain: "shizuka29702.firebaseapp.com",
+  projectId: "shizuka29702",
+  storageBucket: "shizuka29702.firebasestorage.app",
+  messagingSenderId: "394450242810",
+  appId: "1:394450242810:web:d90ff4797f19aa5bbecd43"
 };
 
 window.forshiAuth = null;
