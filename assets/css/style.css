@@ -36,3 +36,153 @@ h1, h2, h3, h4, .font-display {
   background-image: radial-gradient(rgba(229, 115, 153, 0.14) 1.5px, transparent 1.5px);
   background-size: 24px 24px;
 }
+/* =====================================================
+   FORSHI — SECRET MAILBOX, KITTY RAIN & VOICE PLAYER
+===================================================== */
+
+/* Hiệu ứng tờ giấy note nghiêng nhẹ, hover nâng thẳng */
+.sticky-note-card {
+  transform: rotate(var(--note-tilt, 0deg));
+  transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+  background-image:
+    var(--note-bg),
+    radial-gradient(rgba(78, 56, 64, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 16px 16px;
+}
+
+.sticky-note-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  z-index: 10;
+}
+
+.sticky-note-card.wish-card-read {
+  opacity: 0.88;
+}
+
+.sticky-note-card.wish-card-read:hover {
+  opacity: 1;
+}
+
+/* Mẩu chữ mờ tượng trưng khi lời chúc đang khoá trước 00:00 24/12 */
+.locked-shimmer-line {
+  height: 9px;
+  border-radius: 9999px;
+  background: rgba(78, 56, 64, 0.09);
+}
+
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Nút bật/tắt giọng Shi đồng bộ tông hồng pastel trên Header */
+#shi-sound-toggle {
+  background-color: #FFEBF2;
+  border: 1px solid rgba(255, 184, 208, 0.8);
+  color: #E57399;
+}
+
+#shi-sound-toggle:hover {
+  background-color: #FFD6E5;
+  color: #C9547C;
+}
+
+#shi-sound-toggle[aria-pressed="true"] {
+  background-color: #E57399;
+  border-color: #E57399;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(229, 115, 153, 0.2);
+}
+
+/* Hiệu ứng Kitty rơi phía sau nền */
+#kitty-rain-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+.kitty-flake {
+  position: absolute;
+  top: -64px;
+  left: var(--x, 50%);
+  width: var(--size, 38px);
+  height: auto;
+  opacity: var(--opacity, 0.82);
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 2px 5px rgba(229, 115, 153, 0.2));
+  animation: kittyFall var(--duration, 12s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes kittyFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(var(--rot-start, -12deg));
+  }
+  50% {
+    transform: translate3d(var(--drift, 24px), 52vh, 0) rotate(var(--rot-mid, 12deg));
+  }
+  100% {
+    transform: translate3d(0, 115vh, 0) rotate(var(--rot-end, -10deg));
+  }
+}
+
+/* Lớp pháo giấy chúc mừng lúc mở khoá */
+#shi-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+/* Ẩn khung phân trang khi chỉ có 1 trang để không tạo khoảng trắng thừa */
+#wish-wall-pagination:empty,
+#wish-my-pagination:empty,
+#wish-admin-pagination:empty {
+  display: none;
+}
+
+/* Bảng Full Emoji đồng bộ tông hồng sữa dâu forshi */
+#shi-emoji-mount {
+  width: 100%;
+  min-height: 360px;
+  background: #FFF5F8;
+}
+
+#shi-emoji-mount em-emoji-picker {
+  width: 100%;
+  height: 380px;
+  max-height: 68vh;
+  --font-family: "Nunito", "Quicksand", sans-serif;
+  --rgb-accent: 229, 115, 153;
+  --rgb-background: 255, 245, 248;
+  --rgb-color: 78, 56, 64;
+  --rgb-input: 255, 255, 255;
+  --color-border: #FFD6E5;
+  --color-border-over: #FFB8D0;
+  --border-radius: 0px;
+  --shadow: none;
+  --category-icon-size: 19px;
+}
+
+@media (max-width: 639px) {
+  #shi-emoji-mount {
+    min-height: 340px;
+  }
+
+  #shi-emoji-mount em-emoji-picker {
+    height: 350px;
+  }
+}
