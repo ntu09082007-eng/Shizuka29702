@@ -1,10 +1,10 @@
 /* =========================================================================
-   DỮ LIỆU CHÍNH THỨC CỦA SGP SHIZUKA & KẾT NỐI SUPABASE TỰ ĐỘNG CHO FORSHI
+   DỮ LIỆU CHÍNH THỨC CỦA SGP SHIZUKA & KẾT NỐI SUPABASE TỰ ĐỘNG CHO SHIZUKA29702
    ========================================================================= */
 
 // 1. Hồ sơ nhân vật & 4 chỉ số nổi bật của SGP Shizuka
 const PROFILE_DATA = {
-  brandName: "forshi",
+  brandName: "shizuka29702",
   ign: "SGP Shizuka",
   realName: "Phan Thị Ngọc Hương",
   nickname: "Shi",
@@ -1140,15 +1140,15 @@ function getTodayYMD() {
 }
 
 async function syncFromSupabaseIfAvailable() {
-  if (!window.forshiDB) return;
+  if (!window.shizuka29702DB) return;
 
   try {
     const [cfgRes, achRes, photoRes, evRes, liveRes] = await Promise.all([
-      window.forshiDB.from("site_config").select("*").eq("id", 1).maybeSingle(),
-      window.forshiDB.from("achievements").select("*").order("sort_order", { ascending: true }).order("year", { ascending: false }),
-      window.forshiDB.from("photos").select("*").order("created_at", { ascending: false }),
-      window.forshiDB.from("events").select("*").order("event_date", { ascending: true }),
-      window.forshiDB.from("live_sessions").select("*").order("live_date", { ascending: false })
+      window.shizuka29702DB.from("site_config").select("*").eq("id", 1).maybeSingle(),
+      window.shizuka29702DB.from("achievements").select("*").order("sort_order", { ascending: true }).order("year", { ascending: false }),
+      window.shizuka29702DB.from("photos").select("*").order("created_at", { ascending: false }),
+      window.shizuka29702DB.from("events").select("*").order("event_date", { ascending: true }),
+      window.shizuka29702DB.from("live_sessions").select("*").order("live_date", { ascending: false })
     ]);
 
     // 1. Đồng bộ trạng thái is_live (TRUE / FALSE) và thông tin TikTok từ bảng site_config
@@ -1257,6 +1257,6 @@ async function syncFromSupabaseIfAvailable() {
       }
     }
   } catch (err) {
-    console.warn("Đang sử dụng bộ dữ liệu mặc định của forshi:", err);
+    console.warn("Đang sử dụng bộ dữ liệu mặc định của shizuka29702:", err);
   }
 }
