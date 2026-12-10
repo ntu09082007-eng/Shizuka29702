@@ -866,7 +866,9 @@ function renderWishPagination({ containerEl, currentPage, totalPages, prefix, on
 }
 
 // Giữ hàm đồng bộ để main.js gọi khi chuyển sang tab Lời nhắn không lỗi
-window.syncDesktopWishWallLock = function () {};
+window.syncDesktopWishWallLock = function () {
+  updateCountdownUI();
+};
 
 // ==================== ĐỒNG HỒ ĐẾM NGƯỢC ĐẾN 00:00 24/12 ====================
 function updateCountdownUI() {
@@ -892,12 +894,12 @@ function updateCountdownUI() {
     }
 
     if (realDiff <= 0 && !wishState.hasFiredUnlockConfetti) {
-      wishState.hasFiredUnlockConfetti = true;
-      const tabPanel = document.getElementById("loi-nhan");
-      if (tabPanel && !tabPanel.classList.contains("hidden")) {
-        setTimeout(launchUnlockConfetti, 350);
-      }
-    }
+  const tabPanel = document.getElementById("loi-nhan");
+  if (tabPanel && !tabPanel.classList.contains("hidden")) {
+    wishState.hasFiredUnlockConfetti = true;
+    setTimeout(launchUnlockConfetti, 350);
+  }
+}
     return;
   }
 
