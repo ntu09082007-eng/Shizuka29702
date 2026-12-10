@@ -873,6 +873,9 @@ window.syncDesktopWishWallLock = function () {
 // ==================== ĐỒNG HỒ ĐẾM NGƯỢC ĐẾN 00:00 24/12 ====================
 function updateCountdownUI() {
   const heroBox = document.getElementById("hero-countdown-box");
+  if (heroBox) {
+    heroBox.className = "pt-1 min-h-[76px] flex items-center justify-center";
+  }
 
   const realDiff = UNLOCK_TIME_MS - Date.now();
   const isSimulatingAfter = wishState.isAdmin && wishState.adminViewMode === "guest_after";
@@ -2178,12 +2181,17 @@ function renderAdminPanel() {
 
   panel.querySelectorAll("[data-admin-view-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      const prevTop = panel.getBoundingClientRect().top;
       const nextMode = btn.dataset.adminViewMode;
       wishState.adminViewMode = nextMode;
       if (nextMode === "guest_before") wishState.wallReadFilter = "all";
       updateCountdownUI();
       renderAdminPanel();
       renderPublicWall();
+      const delta = panel.getBoundingClientRect().top - prevTop;
+      if (Math.abs(delta) > 1) {
+        window.scrollBy(0, delta);
+      }
       if (nextMode === "guest_after") {
         launchUnlockConfetti();
       }
