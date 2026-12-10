@@ -1,15 +1,40 @@
 /* =====================================================
-   SHIZUKA29702 — CUSTOM PASTEL STYLES (KẾT HỢP CÙNG TAILWIND)
+   SHIZUKA29702 — CUSTOM PASTEL STYLES (SF PRO + PASTEL UI)
 ===================================================== */
-body {
-  font-family: 'Nunito', sans-serif;
+body,
+.font-body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Nunito", sans-serif !important;
   background-color: #FFF5F8;
   color: #4E3840;
   overflow-x: hidden;
+  font-weight: 400;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4, .font-display {
-  font-family: 'Quicksand', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Quicksand", sans-serif !important;
+}
+
+/* Tinh chỉnh độ dày & khoảng cách chữ chuẩn App iPhone (SF Pro) giống bên Ngân */
+body .font-semibold {
+  font-weight: 500 !important;
+}
+
+body .font-bold,
+body .font-extrabold {
+  font-weight: 600 !important;
+  letter-spacing: -0.014em;
+}
+
+body h1.font-bold,
+body h2.font-bold,
+#wish-main-content h3.text-xl,
+#hero-countdown-box .font-display {
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
 }
 
 /* Thanh cuộn ngang & dọc mềm mại đồng bộ tone hồng */
@@ -149,11 +174,79 @@ footer {
   z-index: 60;
 }
 
-/* Ẩn khung phân trang khi chỉ có 1 trang để không tạo khoảng trắng thừa */
+/* =====================================================
+   CĂN KHUNG THOÁNG MẮT & KÍCH THƯỚC THẺ ĐỒNG BỘ BÊN NGÂN
+===================================================== */
 #wish-wall-pagination:empty,
 #wish-my-pagination:empty,
 #wish-admin-pagination:empty {
   display: none;
+}
+
+#loi-nhan {
+  padding-bottom: 2.25rem !important;
+}
+
+#wish-main-content > div:last-child {
+  padding-top: 1rem;
+  padding-bottom: 0;
+  scroll-margin-top: 4.5rem;
+}
+
+@media (min-width: 1024px) {
+  /* Giữ độ rộng khung thoáng đều hai bên (84rem y chang bên Ngân) */
+  header > div,
+  main,
+  footer > div {
+    max-width: 84rem !important;
+  }
+
+  #wish-composer-card,
+  #wish-admin-panel,
+  #wish-my-list-panel {
+    scroll-margin-top: 4.75rem;
+  }
+
+  #wish-composer-card:has(#wish-form) > div {
+    padding: 2rem 2.25rem !important;
+  }
+
+  #wish-composer-card #wish-message-input {
+    min-height: 190px;
+  }
+
+  #wish-admin-panel > div,
+  #wish-my-list-panel > div {
+    padding: 1.75rem 2rem !important;
+  }
+
+  #wish-admin-panel .grid,
+  #wish-my-list-panel .grid {
+    gap: 1.15rem !important;
+  }
+
+  #wish-admin-panel .grid > div,
+  #wish-my-list-panel .grid > div {
+    min-height: 165px;
+    padding: 1.1rem 1.2rem !important;
+  }
+
+  /* Khu vực Góc Nhỏ Của Shizuka: thẻ to thoáng, khoảng cách tới Footer gọn */
+  #wish-main-content > div:last-child {
+    padding-top: 1.5rem !important;
+    padding-bottom: 0 !important;
+    scroll-margin-top: 4.25rem;
+  }
+
+  #wish-wall-grid {
+    gap: 1.35rem !important;
+    padding-top: 0.75rem !important;
+  }
+
+  #wish-wall-grid .sticky-note-card {
+    min-height: 190px;
+    padding: 1.35rem 1.25rem 1.15rem !important;
+  }
 }
 
 /* Bảng Full Emoji đồng bộ tông hồng sữa dâu shizuka29702 */
@@ -167,7 +260,7 @@ footer {
   width: 100%;
   height: 380px;
   max-height: 68vh;
-  --font-family: "Nunito", "Quicksand", sans-serif;
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Nunito", sans-serif;
   --rgb-accent: 229, 115, 153;
   --rgb-background: 255, 245, 248;
   --rgb-color: 78, 56, 64;
@@ -187,11 +280,4 @@ footer {
   #shi-emoji-mount em-emoji-picker {
     height: 350px;
   }
-}
-/* Giữ cố định chiều cao hộp đếm ngược để không giật trang khi mở khoá */
-#hero-countdown-box {
-  min-height: 74px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
