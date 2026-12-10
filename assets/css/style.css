@@ -188,3 +188,10 @@ footer {
     height: 350px;
   }
 }
+/* Giữ cố định chiều cao hộp đếm ngược để không giật trang khi mở khoá */
+#hero-countdown-box {
+  min-height: 74px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
