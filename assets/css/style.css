@@ -8,17 +8,16 @@ body,
   color: #4E3840;
   overflow-x: hidden;
   font-weight: 400;
-  letter-spacing: -0.011em;
+  letter-spacing: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4, .font-display {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Quicksand", sans-serif !important;
 }
 
-/* Tinh chỉnh độ dày & khoảng cách chữ chuẩn App iPhone (SF Pro) giống bên Ngân */
+/* Tinh chỉnh độ dày chữ chuẩn App iPhone (SF Pro tự nhiên y chang bên Ngân) */
 body .font-semibold {
   font-weight: 500 !important;
 }
@@ -26,15 +25,13 @@ body .font-semibold {
 body .font-bold,
 body .font-extrabold {
   font-weight: 600 !important;
-  letter-spacing: -0.014em;
 }
 
 body h1.font-bold,
 body h2.font-bold,
-#wish-main-content h3.text-xl,
 #hero-countdown-box .font-display {
   font-weight: 700 !important;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 
 /* Thanh cuộn ngang & dọc mềm mại đồng bộ tone hồng */
@@ -231,7 +228,7 @@ footer {
     padding: 1.1rem 1.2rem !important;
   }
 
-  /* Khu vực Góc Nhỏ Của Shizuka: thẻ to thoáng, khoảng cách tới Footer gọn */
+  /* Khu vực Góc Nhỏ Của Shizuka: thẻ to thoáng, khoảng cách tới Footer gọn 36px */
   #wish-main-content > div:last-child {
     padding-top: 1.5rem !important;
     padding-bottom: 0 !important;
@@ -250,7 +247,8 @@ footer {
 }
 
 /* =====================================================
-   KÍCH CỠ FOOTER KHỚP 100% BÊN NGÂN
+   KÍCH CỠ FOOTER KHỚP TỪNG PIXEL VỚI BÊN NGÂN
+   (py-2.5 | text-xs sm:text-sm leading-snug | text-base leading-snug)
 ===================================================== */
 footer {
   padding-top: 0 !important;
@@ -258,21 +256,20 @@ footer {
 }
 
 footer > div {
-  padding-top: 1rem !important;
-  padding-bottom: 1rem !important;
+  padding-top: 0.625rem !important;
+  padding-bottom: 0.625rem !important;
 }
 
 footer p {
   font-size: 0.75rem !important;
-  line-height: 1.4 !important;
-  margin-bottom: 0.125rem !important;
+  line-height: 1.375 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
 }
 
 footer p:last-child {
   font-size: 1rem !important;
-  line-height: 1.4 !important;
-  margin-top: 0.125rem !important;
-  margin-bottom: 0 !important;
+  line-height: 1.375 !important;
 }
 
 @media (min-width: 640px) {
