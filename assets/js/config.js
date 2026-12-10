@@ -1,5 +1,5 @@
 // =====================================================
-// CẤU HÌNH KẾT NỐI SUPABASE CHO FORSHI
+// CẤU HÌNH KẾT NỐI SUPABASE CHO SHIZUKA29702
 // =====================================================
 
 const SUPABASE_URL = "https://nznpzgcqpycfqwhixmzz.supabase.co";
@@ -11,7 +11,7 @@ const isSupabaseConfigured =
   SUPABASE_ANON_KEY.length > 20 &&
   !SUPABASE_ANON_KEY.includes("DAN_");
 
-window.forshiDB = isSupabaseConfigured
+window.shizuka29702DB = isSupabaseConfigured
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
