@@ -250,7 +250,7 @@ footer {
 }
 
 /* =====================================================
-   KÍCH CỠ FOOTER GỌN ĐỒNG BỘ BÊN NGÂN
+   KÍCH CỠ FOOTER KHỚP 100% BÊN NGÂN
 ===================================================== */
 footer {
   padding-top: 0 !important;
@@ -258,30 +258,30 @@ footer {
 }
 
 footer > div {
-  padding-top: 0.625rem !important;
-  padding-bottom: 0.625rem !important;
+  padding-top: 1rem !important;
+  padding-bottom: 1rem !important;
 }
 
 footer p {
   font-size: 0.75rem !important;
-  line-height: 1.38 !important;
+  line-height: 1.4 !important;
   margin-bottom: 0.125rem !important;
 }
 
 footer p:last-child {
-  font-size: 0.9rem !important;
-  line-height: 1.35 !important;
-  margin-top: 0.1rem !important;
+  font-size: 1rem !important;
+  line-height: 1.4 !important;
+  margin-top: 0.125rem !important;
   margin-bottom: 0 !important;
 }
 
 @media (min-width: 640px) {
   footer p {
-    font-size: 0.8125rem !important;
+    font-size: 0.875rem !important;
   }
 
   footer p:last-child {
-    font-size: 0.95rem !important;
+    font-size: 1rem !important;
   }
 }
 
