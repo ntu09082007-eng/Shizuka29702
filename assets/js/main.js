@@ -1,5 +1,5 @@
 /* =========================================================================
-   LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO FORSHI (6 TAB ĐỘC LẬP + DỮ LIỆU THẬT)
+   LOGIC GIAO DIỆN & TƯƠNG TÁC CHÍNH CHO SHIZUKA29702 (6 TAB ĐỘC LẬP + DỮ LIỆU THẬT)
    ========================================================================= */
 
 const MATCH_PAGE_SIZE = 5;   // Lịch sử thi đấu: 1 cột x 5 hàng (cả Laptop & Điện thoại)
@@ -276,7 +276,7 @@ function buildArtworkHTML(item, aspectClass = "aspect-[4/3]") {
   }
   return `
     <div class="w-full ${aspectClass} overflow-hidden relative">
-      ${buildFallbackSVG(item.theme || "blush", item.motif || "bow", item.title || "forshi")}
+      ${buildFallbackSVG(item.theme || "blush", item.motif || "bow", item.title || "shizuka29702")}
     </div>
   `;
 }
@@ -930,7 +930,7 @@ function updateLightboxView() {
   if (!item) return;
   document.getElementById("lightbox-media").innerHTML = buildArtworkHTML(item, "w-full h-full");
   document.getElementById("lightbox-category").textContent = item.category || "Khoảnh khắc sự kiện 🎀";
-  document.getElementById("lightbox-title").textContent = item.title || "forshi";
+  document.getElementById("lightbox-title").textContent = item.title || "shizuka29702";
   document.getElementById("lightbox-caption").textContent = item.caption || "";
 }
 
@@ -1684,6 +1684,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     const initialHash = window.location.hash.replace("#", "");
     switchTab(VALID_TABS.includes(initialHash) ? initialHash : "ho-so", false);
   } catch (err) {
-    console.error("Lỗi khởi tạo forshi:", err);
+    console.error("Lỗi khởi tạo shizuka29702:", err);
   }
 });
