@@ -2,7 +2,7 @@
    HÒM THƯ & TƯỜNG LỜI CHÚC GỬI SHIZUKA (ĐỒNG BỘ 100% TÍNH NĂNG NGÂN BUTTER)
    - Tách 5 collection: wish_cards, wish_contents (khoá 24/12), wish_emails,
      wish_meta (đồng bộ cache), wish_read_states (đồng bộ thư đã đọc theo Gmail)
-   - Tông hồng pastel – trắng đồng bộ forshi
+   - Tông hồng pastel – trắng đồng bộ shizuka29702
    - Full Emoji Picker (native), 8 màu giấy pastel, tối đa 10.000 ký tự
    - Pháo giấy 24/12, mưa Kitty (./kitty/kitty1..3.png) & phát tối đa 50 voice
      trong ./audio/ (voice1.mp3..voice50.mp3, nghỉ 2s, lọc chúc ngủ ngon 21h–5h)
@@ -10,13 +10,13 @@
 
 const MAX_WISH_CHARS = 10000;
 const SUBMIT_COOLDOWN_MS = 15 * 1000; // Nghỉ 15 giây giữa 2 lần gửi
-const LAST_SUBMIT_KEY = "forshi_last_submit_ms";
-const UNLOCK_TIME_MS = new Date(window.FORSHI_UNLOCK_ISO || "2026-12-24T00:00:00+07:00").getTime();
-const CARDS_CACHE_KEY = "forshi_approved_cards_v3";
+const LAST_SUBMIT_KEY = "shizuka29702_last_submit_ms";
+const UNLOCK_TIME_MS = new Date(window.SHIZUKA29702_UNLOCK_ISO || "2026-12-24T00:00:00+07:00").getTime();
+const CARDS_CACHE_KEY = "shizuka29702_approved_cards_v3";
 const CARDS_CACHE_TTL_MS = 15 * 60 * 1000;
-const MSG_CACHE_PREFIX = "forshi_msg_v3_";
-const READ_WISHES_KEY_PREFIX = "forshi_read_wishes_v2_";
-const NICKNAME_KEY_PREFIX = "forshi_nickname_v1_";
+const MSG_CACHE_PREFIX = "shizuka29702_msg_v3_";
+const READ_WISHES_KEY_PREFIX = "shizuka29702_read_wishes_v2_";
+const NICKNAME_KEY_PREFIX = "shizuka29702_nickname_v1_";
 const EMPTY_ICON_PLACEHOLDER = "\u200B";
 const NATIVE_EMOJI_DATA_URL = "https://cdn.jsdelivr.net/npm/@emoji-mart/data@1.2.1/sets/15/native.json";
 
@@ -202,12 +202,12 @@ function startReadStateSync(uid) {
   syncedReadUid = targetUid;
   wishState.readWishIds = loadReadWishIds(targetUid);
 
-  if (!targetUid || !window.forshiFirestore) {
+  if (!targetUid || !window.shizuka29702Firestore) {
     renderPublicWall();
     return;
   }
 
-  const docRef = window.forshiFirestore.collection("wish_read_states").doc(targetUid);
+  const docRef = window.shizuka29702Firestore.collection("wish_read_states").doc(targetUid);
   unsubscribeReadState = docRef.onSnapshot(
     (snap) => {
       const data = snap.exists ? snap.data() : null;
@@ -243,8 +243,8 @@ function markWishAsRead(wishId) {
   saveReadWishIds(wishState.readWishIds, uid);
   renderPublicWall();
 
-  if (uid && window.forshiFirestore) {
-    window.forshiFirestore
+  if (uid && window.shizuka29702Firestore) {
+    window.shizuka29702Firestore
       .collection("wish_read_states")
       .doc(uid)
       .set(
@@ -259,8 +259,8 @@ function markWishAsRead(wishId) {
 }
 
 function touchWallMeta(revMs = Date.now()) {
-  if (!wishState.isAdmin || !window.forshiFirestore) return;
-  window.forshiFirestore
+  if (!wishState.isAdmin || !window.shizuka29702Firestore) return;
+  window.shizuka29702Firestore
     .collection("wish_meta")
     .doc("wall")
     .set({ rev: revMs }, { merge: true })
@@ -894,12 +894,12 @@ function updateCountdownUI() {
     }
 
     if (realDiff <= 0 && !wishState.hasFiredUnlockConfetti) {
-  const tabPanel = document.getElementById("loi-nhan");
-  if (tabPanel && !tabPanel.classList.contains("hidden")) {
-    wishState.hasFiredUnlockConfetti = true;
-    setTimeout(launchUnlockConfetti, 350);
-  }
-}
+      const tabPanel = document.getElementById("loi-nhan");
+      if (tabPanel && !tabPanel.classList.contains("hidden")) {
+        wishState.hasFiredUnlockConfetti = true;
+        setTimeout(launchUnlockConfetti, 350);
+      }
+    }
     return;
   }
 
@@ -1073,12 +1073,12 @@ async function openWallWishById(wishId, captureSnapshot = true) {
     return;
   }
 
-  if (!window.forshiFirestore) return;
+  if (!window.shizuka29702Firestore) return;
 
   openWishReaderModal(target, "Đang mở phong thư...", "wall");
 
   try {
-    const docSnap = await window.forshiFirestore.collection("wish_contents").doc(wishId).get();
+    const docSnap = await window.shizuka29702Firestore.collection("wish_contents").doc(wishId).get();
     if (reqSeq !== wishState.readerLoadSeq) return;
 
     if (!docSnap.exists) {
@@ -1107,7 +1107,7 @@ async function openWallWishById(wishId, captureSnapshot = true) {
 
 // ==================== TẢI DỮ LIỆU TỪ FIRESTORE (5 COLLECTIONS + TỐI ƯU CACHE) ====================
 async function loadWishesData(forceRefresh = false) {
-  if (!window.forshiFirebaseReady || !window.forshiFirestore) {
+  if (!window.shizuka29702FirebaseReady || !window.shizuka29702Firestore) {
     wishState.isLoading = false;
     renderWishesSection();
     return;
@@ -1121,7 +1121,7 @@ async function loadWishesData(forceRefresh = false) {
     renderWishesSection();
   }
 
-  const db = window.forshiFirestore;
+  const db = window.shizuka29702Firestore;
 
   try {
     if (wishState.isAdmin) {
@@ -1296,7 +1296,7 @@ async function loadWishesData(forceRefresh = false) {
 
 // ==================== ĐĂNG NHẬP / ĐĂNG XUẤT GOOGLE ====================
 async function signInWithGoogleForWish() {
-  if (!window.forshiAuth) {
+  if (!window.shizuka29702Auth) {
     notifyWish("Firebase chưa được cấu hình xong!");
     return;
   }
@@ -1306,7 +1306,7 @@ async function signInWithGoogleForWish() {
   wishState.justSignedInFromCTA = true;
 
   try {
-    await window.forshiAuth.signInWithPopup(provider);
+    await window.shizuka29702Auth.signInWithPopup(provider);
     closeLoginModal();
     notifyWish("Đăng nhập thành công! Viết lời chúc gửi Shi ngay bên dưới nhé 🎀");
   } catch (err) {
@@ -1314,7 +1314,7 @@ async function signInWithGoogleForWish() {
     if (err.code === "auth/popup-closed-by-user") return;
     if (err.code === "auth/popup-blocked") {
       try {
-        await window.forshiAuth.signInWithRedirect(provider);
+        await window.shizuka29702Auth.signInWithRedirect(provider);
         return;
       } catch (redirectErr) {
         console.error("Lỗi redirect Google:", redirectErr);
@@ -1331,7 +1331,7 @@ async function signInWithGoogleForWish() {
 }
 
 async function signOutForWish() {
-  if (!window.forshiAuth) return;
+  if (!window.shizuka29702Auth) return;
   try {
     closeEmojiPickerPopover();
     stopReadStateSync();
@@ -1343,7 +1343,7 @@ async function signOutForWish() {
     wishState.selectedIcon = "";
     wishState.myWishesPage = 1;
     wishState.adminPage = 1;
-    await window.forshiAuth.signOut();
+    await window.shizuka29702Auth.signOut();
     updateCountdownUI();
     notifyWish("Đã đăng xuất tài khoản Google.");
   } catch (err) {
@@ -1354,7 +1354,7 @@ async function signOutForWish() {
 // ==================== GỬI MỚI / SỬA / XOÁ / DUYỆT (0 EXTRA READS) ====================
 async function handleWishSubmit(e) {
   e.preventDefault();
-  if (!wishState.user || wishState.isSubmitting || !window.forshiFirestore) return;
+  if (!wishState.user || wishState.isSubmitting || !window.shizuka29702Firestore) return;
 
   // Bẫy bot ẩn (honeypot)
   const hpVal = (document.getElementById("wish-hp-field")?.value || "").trim();
@@ -1407,7 +1407,7 @@ async function handleWishSubmit(e) {
     submitBtn.textContent = "Đang gửi...";
   }
 
-  const db = window.forshiFirestore;
+  const db = window.shizuka29702Firestore;
   const now = firebase.firestore.FieldValue.serverTimestamp();
   const nowMs = Date.now();
   const nextStatus = wishState.isAdmin ? "approved" : "pending";
@@ -1537,7 +1537,7 @@ async function handleWishSubmit(e) {
     wishState.isSubmitting = false;
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.textContent = wishState.editingWishId ? "Lưu & Gửi duyệt lại" : "Gửi lời chúc cho Shi";
+      submitBtn.textContent = wishState.editingWishId ? "Lưu & Gửi duyệt lại" : "💌 Gửi lời chúc cho Shi";
     }
     if (err && err.code === "permission-denied") {
       notifyWish("Lời nhắn có từ ngữ chưa phù hợp hoặc tài khoản chưa thể gửi lúc này. Bạn chỉnh lại nhẹ nhàng hơn gửi Shi nhé!");
@@ -1578,10 +1578,10 @@ function cancelEditWish() {
 }
 
 async function deleteWishById(wishId) {
-  if (!window.forshiFirestore) return;
+  if (!window.shizuka29702Firestore) return;
   if (!window.confirm("Bạn có chắc muốn xoá lời chúc này không?")) return;
 
-  const db = window.forshiFirestore;
+  const db = window.shizuka29702Firestore;
   try {
     const batch = db.batch();
     batch.delete(db.collection("wish_cards").doc(wishId));
@@ -1605,7 +1605,7 @@ async function deleteWishById(wishId) {
 }
 
 async function adminPurgeUserWishes(uid, authorName) {
-  if (!wishState.isAdmin || !window.forshiFirestore || !uid) return;
+  if (!wishState.isAdmin || !window.shizuka29702Firestore || !uid) return;
   const targets = wishState.adminWishes.filter((w) => w.uid === uid);
   if (targets.length === 0) return;
 
@@ -1614,7 +1614,7 @@ async function adminPurgeUserWishes(uid, authorName) {
     return;
   }
 
-  const db = window.forshiFirestore;
+  const db = window.shizuka29702Firestore;
   try {
     for (let i = 0; i < targets.length; i += 100) {
       const chunk = targets.slice(i, i + 100);
@@ -1647,8 +1647,8 @@ async function adminPurgeUserWishes(uid, authorName) {
 }
 
 async function adminChangeWishStatus(wishId, newStatus) {
-  if (!wishState.isAdmin || !window.forshiFirestore) return;
-  const db = window.forshiFirestore;
+  if (!wishState.isAdmin || !window.shizuka29702Firestore) return;
+  const db = window.shizuka29702Firestore;
   const now = firebase.firestore.FieldValue.serverTimestamp();
 
   try {
@@ -1688,7 +1688,7 @@ function renderWishesSection() {
   const setupNotice = document.getElementById("wish-setup-notice");
   const mainContent = document.getElementById("wish-main-content");
 
-  if (!window.forshiFirebaseReady) {
+  if (!window.shizuka29702FirebaseReady) {
     setupNotice?.classList.remove("hidden");
     mainContent?.classList.add("hidden");
     return;
@@ -2691,7 +2691,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  if (!window.forshiFirebaseReady || !window.forshiAuth) {
+  if (!window.shizuka29702FirebaseReady || !window.shizuka29702Auth) {
     wishState.isLoading = false;
     renderWishesSection();
     return;
@@ -2717,12 +2717,12 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 1200);
 
-  window.forshiAuth.onAuthStateChanged(async (user) => {
+  window.shizuka29702Auth.onAuthStateChanged(async (user) => {
     authResolved = true;
     wishState.user = user || null;
-    const adminList = Array.isArray(window.FORSHI_ADMIN_EMAILS)
-      ? window.FORSHI_ADMIN_EMAILS.map((e) => String(e || "").trim().toLowerCase()).filter(Boolean)
-      : (window.FORSHI_ADMIN_EMAIL ? [String(window.FORSHI_ADMIN_EMAIL).trim().toLowerCase()] : []);
+    const adminList = Array.isArray(window.SHIZUKA29702_ADMIN_EMAILS)
+      ? window.SHIZUKA29702_ADMIN_EMAILS.map((e) => String(e || "").trim().toLowerCase()).filter(Boolean)
+      : (window.SHIZUKA29702_ADMIN_EMAIL ? [String(window.SHIZUKA29702_ADMIN_EMAIL).trim().toLowerCase()] : []);
     const email = String((user && user.email) || "").trim().toLowerCase();
     wishState.isAdmin = Boolean(user && email && adminList.includes(email));
     startReadStateSync(user ? user.uid : null);
@@ -2905,6 +2905,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   function popNextVoiceNum() {
     if (!poolDetected) return 1;
+    if (detectedTotalVoices <= 0) return -1;
     const nightNow = isGoodnightTime();
     queue = queue.filter((n) => !missingVoices.has(n));
     if (queue.length === 0 || lastNightMode !== nightNow) {
@@ -2941,7 +2942,7 @@ window.addEventListener("DOMContentLoaded", () => {
       }
     } catch (e) {}
 
-    detectedTotalVoices = TOTAL_VOICES;
+    detectedTotalVoices = 0;
     poolDetected = true;
   }
 
@@ -3013,7 +3014,12 @@ window.addEventListener("DOMContentLoaded", () => {
       preloadedVoiceNum = -1;
     } else {
       const nextNum = popNextVoiceNum();
-      if (nextNum === -1) return;
+      if (nextNum === -1) {
+        if (triggeredManually) {
+          notifyWish("Chưa tìm thấy file âm thanh trong thư mục audio!");
+        }
+        return;
+      }
       lastVoiceNum = nextNum;
       preloadedVoiceNum = -1;
       audio.src = getVoiceSrc(nextNum);
@@ -3081,6 +3087,7 @@ window.addEventListener("DOMContentLoaded", () => {
   function tryAutoStartOnInteraction(e) {
     isPageFocused = true;
     if (userMuted || isUnlocked || isTryingPlay || document.hidden) return;
+    if (poolDetected && detectedTotalVoices <= 0) return;
     if (e.target && e.target.closest && e.target.closest("#shi-sound-toggle")) return;
     triggeredManually = false;
     playVoiceNow(preloadedVoiceNum !== -1);
@@ -3150,7 +3157,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
     detectVoicePool().then(() => {
       queue = [];
-      if (!isUnlocked && !isTryingPlay && !userMuted) {
+      if (detectedTotalVoices > 0 && !isUnlocked && !isTryingPlay && !userMuted) {
         preloadNextClip();
       }
     });
