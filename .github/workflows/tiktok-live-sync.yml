@@ -1,0 +1,26 @@
+name: Auto Sync TikTok Live Shizuka
+
+on:
+  schedule:
+    # Tự kiểm tra mỗi 10 phút
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-live:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check TikTok Live & Update Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TIKTOK_USERNAME: shizukamoctinh
+        run: node scripts/check-tiktok-live.mjs
