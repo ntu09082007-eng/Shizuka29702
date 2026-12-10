@@ -4,7 +4,7 @@
 body,
 .font-body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Nunito", sans-serif !important;
-  background-color: #FFF5F8;
+  background-color: #FFF8FA !important;
   color: #4E3840;
   overflow-x: hidden;
   font-weight: 400;
@@ -32,6 +32,75 @@ body h2.font-bold,
 #hero-countdown-box .font-display {
   font-weight: 700 !important;
   letter-spacing: -0.01em;
+}
+
+/* =====================================================
+   HEADER HỒNG ĐẬM CHỦ ĐẠO (#E26B93) ĐỒNG BỘ KIỂU BÊN NGÂN
+===================================================== */
+header {
+  background-color: #E26B93 !important;
+  border-bottom-color: #C9547C !important;
+}
+
+/* Hộp logo nền trắng nổi nơ hồng + chữ thương hiệu trắng */
+header > div a[data-tab-target="ho-so"] > div:first-child {
+  background: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(156, 48, 88, 0.16);
+}
+
+header > div a[data-tab-target="ho-so"] span:first-child {
+  color: #FFFFFF !important;
+}
+
+header > div a[data-tab-target="ho-so"] span:last-child {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Menu tab trên Desktop */
+header .nav-tab-link {
+  color: rgba(255, 255, 255, 0.92) !important;
+  background-color: transparent !important;
+}
+
+header .nav-tab-link:hover {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  color: #FFFFFF !important;
+}
+
+header .nav-tab-link.bg-blushSoft {
+  background-color: #FFFFFF !important;
+  color: #C9547C !important;
+  box-shadow: 0 2px 8px rgba(156, 48, 88, 0.18) !important;
+}
+
+/* Chấm trạng thái TikTok Live dễ nhìn trên nền hồng đậm */
+header .nav-tab-link:not(.bg-blushSoft) #nav-live-dot.bg-pastelPink {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+}
+
+header .nav-tab-link:not(.bg-blushSoft) #nav-live-dot.bg-roseWarm {
+  background-color: #FFFFFF !important;
+}
+
+/* Nút bật/tắt giọng Shi & nút menu Mobile trên Header hồng đậm */
+header #shi-sound-toggle,
+header #mobile-menu-btn {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  color: #FFFFFF !important;
+}
+
+header #shi-sound-toggle:hover,
+header #mobile-menu-btn:hover {
+  background-color: rgba(255, 255, 255, 0.28) !important;
+  color: #FFFFFF !important;
+}
+
+header #shi-sound-toggle[aria-pressed="true"] {
+  background-color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  color: #E26B93 !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.24) !important;
 }
 
 /* Thanh cuộn ngang & dọc mềm mại đồng bộ tone hồng */
@@ -99,25 +168,6 @@ body h2.font-bold,
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-/* Nút bật/tắt giọng Shi đồng bộ tông hồng pastel trên Header */
-#shi-sound-toggle {
-  background-color: #FFEBF2;
-  border: 1px solid rgba(255, 184, 208, 0.8);
-  color: #E57399;
-}
-
-#shi-sound-toggle:hover {
-  background-color: #FFD6E5;
-  color: #C9547C;
-}
-
-#shi-sound-toggle[aria-pressed="true"] {
-  background-color: #E57399;
-  border-color: #E57399;
-  color: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(229, 115, 153, 0.2);
 }
 
 /* Hiệu ứng Kitty rơi phía sau nền */
@@ -286,7 +336,7 @@ footer p:last-child {
 #shi-emoji-mount {
   width: 100%;
   min-height: 360px;
-  background: #FFF5F8;
+  background: #FFF8FA;
 }
 
 #shi-emoji-mount em-emoji-picker {
@@ -295,7 +345,7 @@ footer p:last-child {
   max-height: 68vh;
   --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Nunito", sans-serif;
   --rgb-accent: 229, 115, 153;
-  --rgb-background: 255, 245, 248;
+  --rgb-background: 255, 248, 250;
   --rgb-color: 78, 56, 64;
   --rgb-input: 255, 255, 255;
   --color-border: #FFD6E5;
