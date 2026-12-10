@@ -1,5 +1,5 @@
 /* =====================================================
-   FORSHI — CUSTOM PASTEL STYLES (KẾT HỢP CÙNG TAILWIND)
+   SHIZUKA29702 — CUSTOM PASTEL STYLES (KẾT HỢP CÙNG TAILWIND)
 ===================================================== */
 body {
   font-family: 'Nunito', sans-serif;
@@ -12,9 +12,10 @@ h1, h2, h3, h4, .font-display {
   font-family: 'Quicksand', sans-serif;
 }
 
-/* Thanh cuộn ngang mềm mại đồng bộ tone hồng cho khung lướt ảnh sự kiện */
+/* Thanh cuộn ngang & dọc mềm mại đồng bộ tone hồng */
 .pastel-scroll::-webkit-scrollbar {
   height: 7px;
+  width: 7px;
 }
 
 .pastel-scroll::-webkit-scrollbar-track {
@@ -36,8 +37,9 @@ h1, h2, h3, h4, .font-display {
   background-image: radial-gradient(rgba(229, 115, 153, 0.14) 1.5px, transparent 1.5px);
   background-size: 24px 24px;
 }
+
 /* =====================================================
-   FORSHI — SECRET MAILBOX, KITTY RAIN & VOICE PLAYER
+   SHIZUKA29702 — SECRET MAILBOX, KITTY RAIN & VOICE PLAYER
 ===================================================== */
 
 /* Hiệu ứng tờ giấy note nghiêng nhẹ, hover nâng thẳng */
@@ -154,7 +156,7 @@ footer {
   display: none;
 }
 
-/* Bảng Full Emoji đồng bộ tông hồng sữa dâu forshi */
+/* Bảng Full Emoji đồng bộ tông hồng sữa dâu shizuka29702 */
 #shi-emoji-mount {
   width: 100%;
   min-height: 360px;
