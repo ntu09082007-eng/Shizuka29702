@@ -1,12 +1,16 @@
 /* =========================================================================
    HÒM THƯ & TƯỜNG LỜI CHÚC GỬI SHIZUKA (ĐỒNG BỘ 100% TÍNH NĂNG NGÂN BUTTER)
-   - Tách 5 collection: wish_cards, wish_contents (khoá 24/12), wish_emails,
+- Công tắc SHIZUKA_MAILBOX_ONLY: tạm ẩn 5 tab khác + gắn đếm ngược lên Header
+- Tách 5 collection: wish_cards, wish_contents (khoá 24/12), wish_emails,
      wish_meta (đồng bộ cache), wish_read_states (đồng bộ thư đã đọc theo Gmail)
-   - Tông hồng pastel – trắng đồng bộ shizuka29702
-   - Full Emoji Picker (native), 8 màu giấy pastel, tối đa 10.000 ký tự
-   - Pháo giấy 24/12, mưa Kitty (./kitty/kitty1..3.png) & phát tối đa 50 voice
+- Tối ưu quota: cache thẻ, cache nội dung thư & cache Gmail Admin (chỉ tải thư mới)
+- Full Emoji Picker (native), 8 màu giấy pastel, tối đa 10.000 ký tự
+- Pháo giấy 24/12, mưa Kitty (./kitty/kitty1..3.png) & phát tối đa 50 voice
      trong ./audio/ (voice1.mp3..voice50.mp3, nghỉ 2s, lọc chúc ngủ ngon 21h–5h)
    ========================================================================= */
+
+// >> CÔNG TẮC CHẾ ĐỘ CHỈ HIỆN HÒM THƯ (đổi thành false khi muốn mở lại đủ 6 tab)
+const SHIZUKA_MAILBOX_ONLY = true;
 
 const MAX_WISH_CHARS = 10000;
 const SUBMIT_COOLDOWN_MS = 15 * 1000; // Nghỉ 15 giây giữa 2 lần gửi
@@ -15,6 +19,7 @@ const UNLOCK_TIME_MS = new Date(window.SHIZUKA29702_UNLOCK_ISO || "2026-12-24T00
 const CARDS_CACHE_KEY = "shizuka29702_approved_cards_v3";
 const CARDS_CACHE_TTL_MS = 15 * 60 * 1000;
 const MSG_CACHE_PREFIX = "shizuka29702_msg_v3_";
+const ADMIN_EMAILS_CACHE_KEY = "shizuka29702_admin_emails_v1";
 const READ_WISHES_KEY_PREFIX = "shizuka29702_read_wishes_v2_";
 const NICKNAME_KEY_PREFIX = "shizuka29702_nickname_v1_";
 const EMPTY_ICON_PLACEHOLDER = "\u200B";
@@ -156,6 +161,125 @@ const wishState = {
 };
 
 let activeLoadSeq = 0;
+
+// ==================== CHẾ ĐỘ CHỈ HIỆN HÒM THƯ (ẨN TẠM 5 TAB + ĐẾM NGƯỢC HEADER) ====================
+function setupMailboxOnlyMode() {
+  if (!SHIZUKA_MAILBOX_ONLY) return;
+
+  const enforceMailboxPanel = () => {
+    const loiNhan = document.getElementById("loi-nhan");
+    if (loiNhan) loiNhan.classList.remove("hidden");
+
+    const hiddenTargets = new Set([
+      "ho-so",
+      "thanh-tich",
+      "thu-vien-anh",
+      "thu-vien",
+      "su-kien",
+      "tiktok-live"
+    ]);
+
+    document.querySelectorAll("[data-tab-target]").forEach((el) => {
+      const targetId = el.getAttribute("data-tab-target");
+      if (targetId && targetId !== "loi-nhan") hiddenTargets.add(targetId);
+    });
+
+    hiddenTargets.forEach((id) => {
+      const sec = document.getElementById(id);
+      if (sec) sec.classList.add("hidden");
+    });
+
+    const mobileMenu = document.getElementById("mobile-menu");
+    if (mobileMenu) mobileMenu.classList.add("hidden");
+  };
+
+  enforceMailboxPanel();
+
+  // Làm sạch URL nếu có hash của các tab đang tạm ẩn
+  if (location.hash && location.hash !== "#loi-nhan") {
+    try {
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch (e) {}
+  }
+
+  // Theo dõi để tránh main.js ẩn nhầm #loi-nhan khi vừa mở trang
+  const loiNhanEl = document.getElementById("loi-nhan");
+  if (loiNhanEl && typeof MutationObserver !== "undefined") {
+    const observer = new MutationObserver(() => {
+      if (loiNhanEl.classList.contains("hidden")) {
+        enforceMailboxPanel();
+      }
+    });
+    observer.observe(loiNhanEl, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  // Bấm logo shizuka29702 sẽ cuộn mượt lên đầu trang giống bên Ngân
+  document.querySelectorAll("header a[data-tab-target]").forEach((logoLink) => {
+    logoLink.addEventListener(
+      "click",
+      (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (location.hash) {
+          try {
+            history.replaceState(null, "", location.pathname + location.search);
+          } catch (err) {}
+        }
+      },
+      true
+    );
+  });
+
+  window.addEventListener("hashchange", () => {
+    enforceMailboxPanel();
+    if (location.hash && location.hash !== "#loi-nhan") {
+      try {
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (e) {}
+    }
+  });
+
+  // Đưa nút loa + cục đếm ngược vào góc phải Header (y chang bố cục bên Ngân)
+  const headerRow = document.querySelector("header > div > div");
+  if (!headerRow) return;
+
+  headerRow.querySelectorAll("nav").forEach((nav) => {
+    nav.style.display = "none";
+  });
+
+  const mobileBtn = document.getElementById("mobile-menu-btn");
+  if (mobileBtn) mobileBtn.style.display = "none";
+
+  let rightTools = document.getElementById("shi-header-right-tools");
+  if (!rightTools) {
+    rightTools = document.createElement("div");
+    rightTools.id = "shi-header-right-tools";
+    rightTools.className = "flex items-center gap-2 shrink-0";
+    headerRow.appendChild(rightTools);
+  }
+
+  const soundBtn = document.getElementById("shi-sound-toggle");
+  if (soundBtn && soundBtn.parentElement !== rightTools) {
+    const oldParent = soundBtn.parentElement;
+    rightTools.appendChild(soundBtn);
+    if (oldParent && oldParent !== headerRow && oldParent.closest("header")) {
+      const hasOtherVisibleChild = Array.from(oldParent.children).some(
+        (el) => !el.matches(".nav-tab-link, #mobile-menu-btn")
+      );
+      if (!hasOtherVisibleChild) oldParent.style.display = "none";
+    }
+  }
+
+  if (!document.getElementById("header-countdown-pill")) {
+    const pill = document.createElement("div");
+    pill.id = "header-countdown-pill";
+    pill.className =
+      "hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold shadow-sm shrink-0";
+    pill.innerHTML = `<span>🔒</span><span id="header-countdown-text">Đang tính giờ mở khoá...</span>`;
+    rightTools.appendChild(pill);
+  }
+}
 
 function cleanWishIcon(icon) {
   return typeof icon === "string" ? icon.replace(/\u200B/g, "").trim() : "";
@@ -790,7 +914,7 @@ function clearApprovedCardsCache() {
 function getCachedMessage(wishId, expectedUpdatedAtMs = 0) {
   const mem = wishState.loadedContentMap.get(wishId);
   if (mem) {
-    if (!expectedUpdatedAtMs || !mem.t || mem.t >= expectedUpdatedAtMs) {
+    if (!expectedUpdatedAtMs || (mem.t > 0 && mem.t >= expectedUpdatedAtMs)) {
       return mem.m;
     }
     return null;
@@ -802,7 +926,7 @@ function getCachedMessage(wishId, expectedUpdatedAtMs = 0) {
     if (!parsed || typeof parsed.m !== "string") return null;
     const entry = { t: Number(parsed.t || 0), m: parsed.m };
     wishState.loadedContentMap.set(wishId, entry);
-    if (!expectedUpdatedAtMs || !entry.t || entry.t >= expectedUpdatedAtMs) {
+    if (!expectedUpdatedAtMs || (entry.t > 0 && entry.t >= expectedUpdatedAtMs)) {
       return entry.m;
     }
   } catch (e) {}
@@ -821,6 +945,28 @@ function removeCachedMessage(wishId) {
   wishState.loadedContentMap.delete(wishId);
   try {
     localStorage.removeItem(MSG_CACHE_PREFIX + wishId);
+  } catch (e) {}
+}
+
+function readAdminEmailsCache() {
+  try {
+    const raw = localStorage.getItem(ADMIN_EMAILS_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveAdminEmailsCache(mapObj) {
+  try {
+    localStorage.setItem(ADMIN_EMAILS_CACHE_KEY, JSON.stringify(mapObj));
+  } catch (e) {}
+}
+
+function clearAdminEmailsCache() {
+  try {
+    localStorage.removeItem(ADMIN_EMAILS_CACHE_KEY);
   } catch (e) {}
 }
 
@@ -872,16 +1018,17 @@ window.syncDesktopWishWallLock = function () {
 
 // ==================== ĐỒNG HỒ ĐẾM NGƯỢC ĐẾN 00:00 24/12 ====================
 function updateCountdownUI() {
+  const headerPill = document.getElementById("header-countdown-pill");
   const heroBox = document.getElementById("hero-countdown-box");
-  if (heroBox) {
-    heroBox.className = "pt-1 min-h-[76px] flex items-center justify-center";
-  }
 
   const realDiff = UNLOCK_TIME_MS - Date.now();
   const isSimulatingAfter = wishState.isAdmin && wishState.adminViewMode === "guest_after";
   const showAsUnlocked = isSimulatingAfter || realDiff <= 0;
 
   if (showAsUnlocked) {
+    if (headerPill) {
+      headerPill.innerHTML = `<span>🔓</span><span id="header-countdown-text">Unlock</span>`;
+    }
     if (heroBox) {
       heroBox.innerHTML = `
         <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blushSoft to-pastelPink/50 border border-pastelPink text-xs sm:text-sm font-extrabold text-roseDeep shadow-sm">
@@ -898,7 +1045,7 @@ function updateCountdownUI() {
 
     if (realDiff <= 0 && !wishState.hasFiredUnlockConfetti) {
       const tabPanel = document.getElementById("loi-nhan");
-      if (tabPanel && !tabPanel.classList.contains("hidden")) {
+      if (SHIZUKA_MAILBOX_ONLY || (tabPanel && !tabPanel.classList.contains("hidden"))) {
         wishState.hasFiredUnlockConfetti = true;
         setTimeout(launchUnlockConfetti, 350);
       }
@@ -913,6 +1060,10 @@ function updateCountdownUI() {
   const secs = totalSec % 60;
 
   const pad = (n) => String(n).padStart(2, "0");
+
+  if (headerPill) {
+    headerPill.innerHTML = `<span>🔒</span><span id="header-countdown-text">Mở khoá sau ${days} ngày - ${pad(hours)}:${pad(mins)}:${pad(secs)}</span>`;
+  }
 
   if (heroBox) {
     heroBox.innerHTML = `
@@ -1128,36 +1279,109 @@ async function loadWishesData(forceRefresh = false) {
 
   try {
     if (wishState.isAdmin) {
-      const [allCardsSnap, allContentsSnap, allEmailsSnap] = await Promise.all([
-        db.collection("wish_cards").get(),
-        db.collection("wish_contents").get(),
-        db.collection("wish_emails").get()
-      ]);
-
+      const allCardsSnap = await db.collection("wish_cards").get();
       if (seq !== activeLoadSeq) return;
 
+      const emailCache = readAdminEmailsCache();
+      const rawCards = allCardsSnap.docs.map((doc) => {
+        const card = doc.data() || {};
+        return {
+          id: doc.id,
+          card,
+          createdAtMs: extractTimeMs(card.createdAt),
+          updatedAtMs: extractTimeMs(card.updatedAt)
+        };
+      });
+
+      const validIdSet = new Set(rawCards.map((item) => item.id));
+      let emailCacheChanged = false;
+      Object.keys(emailCache).forEach((cachedId) => {
+        if (!validIdSet.has(cachedId)) {
+          delete emailCache[cachedId];
+          emailCacheChanged = true;
+        }
+      });
+
       const contentMap = new Map();
-      const emailMap = new Map();
+      const missingContentIds = [];
+      const missingEmailIds = [];
 
-      allContentsSnap.docs.forEach((doc) => contentMap.set(doc.id, doc.data() || {}));
-      allEmailsSnap.docs.forEach((doc) => emailMap.set(doc.id, doc.data() || {}));
+      rawCards.forEach(({ id, updatedAtMs }) => {
+        const cachedMsg = getCachedMessage(id, updatedAtMs);
+        if (cachedMsg !== null) {
+          contentMap.set(id, { message: cachedMsg });
+        } else {
+          missingContentIds.push(id);
+        }
 
-      const allMerged = allCardsSnap.docs
-        .map((doc) => {
-          const card = doc.data() || {};
-          const c = contentMap.get(doc.id) || {};
-          const e = emailMap.get(doc.id) || {};
-          const updatedAtMs = extractTimeMs(card.updatedAt);
+        if (typeof emailCache[id] !== "string") {
+          missingEmailIds.push(id);
+        }
+      });
+
+      const fetchMissingContents = async () => {
+        if (missingContentIds.length === 0) return;
+        if (rawCards.length > 0 && missingContentIds.length >= rawCards.length * 0.7) {
+          const snap = await db.collection("wish_contents").get();
+          snap.docs.forEach((doc) => contentMap.set(doc.id, doc.data() || {}));
+        } else {
+          for (let i = 0; i < missingContentIds.length; i += 25) {
+            const chunk = missingContentIds.slice(i, i + 25);
+            const snaps = await Promise.all(
+              chunk.map((id) => db.collection("wish_contents").doc(id).get())
+            );
+            snaps.forEach((snap) => {
+              contentMap.set(snap.id, snap.exists ? (snap.data() || {}) : { message: "" });
+            });
+          }
+        }
+      };
+
+      const fetchMissingEmails = async () => {
+        if (missingEmailIds.length === 0) {
+          if (emailCacheChanged) saveAdminEmailsCache(emailCache);
+          return;
+        }
+        if (rawCards.length > 0 && missingEmailIds.length >= rawCards.length * 0.7) {
+          const snap = await db.collection("wish_emails").get();
+          snap.docs.forEach((doc) => {
+            const d = doc.data() || {};
+            emailCache[doc.id] = d.email || "";
+          });
+        } else {
+          for (let i = 0; i < missingEmailIds.length; i += 25) {
+            const chunk = missingEmailIds.slice(i, i + 25);
+            const snaps = await Promise.all(
+              chunk.map((id) => db.collection("wish_emails").doc(id).get())
+            );
+            snaps.forEach((snap) => {
+              const d = snap.exists ? (snap.data() || {}) : {};
+              emailCache[snap.id] = d.email || "";
+            });
+          }
+        }
+        missingEmailIds.forEach((id) => {
+          if (typeof emailCache[id] !== "string") emailCache[id] = "";
+        });
+        saveAdminEmailsCache(emailCache);
+      };
+
+      await Promise.all([fetchMissingContents(), fetchMissingEmails()]);
+      if (seq !== activeLoadSeq) return;
+
+      const allMerged = rawCards
+        .map(({ id, card, createdAtMs, updatedAtMs }) => {
+          const c = contentMap.get(id) || {};
           const msg = c.message || "";
-          if (msg) saveCachedMessage(doc.id, msg, updatedAtMs);
+          if (msg) saveCachedMessage(id, msg, updatedAtMs);
           return {
-            id: doc.id,
+            id,
             ...card,
             icon: cleanWishIcon(card.icon),
-            createdAtMs: extractTimeMs(card.createdAt),
+            createdAtMs,
             updatedAtMs,
             message: msg,
-            email: e.email || c.email || ""
+            email: emailCache[id] || c.email || ""
           };
         })
         .sort((a, b) => getWishTimestampMs(b) - getWishTimestampMs(a));
@@ -1338,6 +1562,7 @@ async function signOutForWish() {
   try {
     closeEmojiPickerPopover();
     stopReadStateSync();
+    clearAdminEmailsCache();
     wishState.readWishIds = loadReadWishIds(null);
     wishState.editingWishId = null;
     wishState.adminViewMode = "admin";
@@ -1515,6 +1740,9 @@ async function handleWishSubmit(e) {
       if (wishState.isAdmin) {
         wishState.adminWishes = [newWishObj, ...wishState.adminWishes];
         wishState.approvedWishes = [newWishObj, ...wishState.approvedWishes];
+        const emailCache = readAdminEmailsCache();
+        emailCache[newCardRef.id] = wishState.user.email || "";
+        saveAdminEmailsCache(emailCache);
         clearApprovedCardsCache();
         touchWallMeta(nowMs);
       } else {
@@ -1597,7 +1825,14 @@ async function deleteWishById(wishId) {
     wishState.myWishes = wishState.myWishes.filter((w) => w.id !== wishId);
     removeCachedMessage(wishId);
     clearApprovedCardsCache();
-    if (wishState.isAdmin) touchWallMeta(Date.now());
+    if (wishState.isAdmin) {
+      const emailCache = readAdminEmailsCache();
+      if (wishId in emailCache) {
+        delete emailCache[wishId];
+        saveAdminEmailsCache(emailCache);
+      }
+      touchWallMeta(Date.now());
+    }
     if (wishState.editingWishId === wishId) wishState.editingWishId = null;
     notifyWish("Đã xoá lời chúc.");
     renderWishesSection();
@@ -1631,7 +1866,12 @@ async function adminPurgeUserWishes(uid, authorName) {
     }
 
     const removedIds = new Set(targets.map((w) => w.id));
-    targets.forEach((w) => removeCachedMessage(w.id));
+    const emailCache = readAdminEmailsCache();
+    targets.forEach((w) => {
+      removeCachedMessage(w.id);
+      delete emailCache[w.id];
+    });
+    saveAdminEmailsCache(emailCache);
     wishState.adminWishes = wishState.adminWishes.filter((w) => !removedIds.has(w.id));
     wishState.approvedWishes = wishState.approvedWishes.filter((w) => !removedIds.has(w.id));
     wishState.myWishes = wishState.myWishes.filter((w) => !removedIds.has(w.id));
@@ -1761,7 +2001,7 @@ function renderComposerCard() {
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-display font-bold text-sm text-cocoa truncate">${escapeWishHTML(wishState.user.displayName || "Người gửi")}</span>
               ${wishState.isAdmin
-                ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-roseWarm text-white text-[10px] font-extrabold leading-none">👑 ADMIN</span>`
+                ? `<span class="inline-flex items-center justify-center px-2.5 pt-[5px] pb-[4px] rounded-full bg-roseWarm text-white text-[10px] font-extrabold leading-none">👑 ADMIN</span>`
                 : `<span class="px-2.5 py-0.5 rounded-full bg-blushSoft text-roseWarm text-[10px] font-extrabold">Đã xác thực Google</span>`
               }
             </div>
@@ -2116,7 +2356,7 @@ function renderAdminPanel() {
     <div class="rounded-[2rem] bg-white border-2 border-roseWarm/60 shadow-pastelHover p-4 sm:p-5 lg:p-6 space-y-3.5">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div>
-          <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-roseWarm text-white text-[10px] sm:text-[11px] font-extrabold leading-none">
+          <span class="inline-flex items-center justify-center px-3 pt-[5px] pb-[4px] rounded-full bg-roseWarm text-white text-[10px] sm:text-[11px] font-extrabold leading-none">
             👑 CHẾ ĐỘ KIỂM DUYỆT ADMIN
           </span>
           <h3 class="font-display text-lg sm:text-xl font-bold text-cocoa mt-1.5">
@@ -2536,11 +2776,11 @@ function renderPublicWall() {
       bodyHTML = `
         <div class="space-y-1.5 flex-1">
           <p class="text-xs sm:text-sm text-cocoa whitespace-pre-line break-words leading-relaxed line-clamp-3">“${escapeWishHTML(loadedPreview)}”</p>
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="inline-block text-[10.5px] sm:text-[11px] font-extrabold ${theme.accentClass} opacity-85 whitespace-nowrap">
+          <div class="flex flex-wrap items-center justify-between gap-x-1 gap-y-0.5">
+            <span class="inline-block text-[9.5px] sm:text-[11px] font-extrabold ${theme.accentClass} opacity-85 whitespace-nowrap">
               Chạm để đọc toàn bộ →
             </span>
-            ${isRead ? `<span class="hidden sm:inline text-[10px] font-extrabold text-emerald-700 shrink-0">✓ Đã đọc</span>` : ""}
+            ${isRead ? `<span class="text-[9px] sm:text-[10px] font-extrabold text-emerald-700 shrink-0 whitespace-nowrap">✓ Đã đọc</span>` : ""}
           </div>
         </div>
       `;
@@ -2553,7 +2793,7 @@ function renderPublicWall() {
             </span>
           </div>
           ${isRead
-            ? `<span class="hidden sm:inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-emerald-700/90">✓ Đã đọc</span>`
+            ? `<span class="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-extrabold text-emerald-700/90">✓ Đã đọc</span>`
             : `<span class="text-left text-[10px] sm:text-[11px] font-semibold text-cocoaLight/80">Lời chúc đã sẵn sàng để đọc</span>`
           }
         </div>
@@ -2574,12 +2814,7 @@ function renderPublicWall() {
             </h3>
             <p class="text-[10px] sm:text-[11px] font-bold text-cocoaLight/80">${formatWishDate(w)}</p>
           </div>
-          ${(isRead || w.icon) ? `
-            <div class="flex flex-col items-end gap-0.5 shrink-0 ${!w.icon ? "sm:hidden" : ""}">
-              ${isRead ? `<span class="sm:hidden text-[10px] font-extrabold text-emerald-700 leading-tight whitespace-nowrap">✓ Đã đọc</span>` : ""}
-              ${w.icon ? renderWishEmojiHTML(w.icon, "text-lg shrink-0") : ""}
-            </div>
-          ` : ""}
+          ${w.icon ? renderWishEmojiHTML(w.icon, "text-lg shrink-0") : ""}
         </div>
 
         ${bodyHTML}
@@ -2636,6 +2871,7 @@ function renderPublicWall() {
 
 // ==================== KHỞI CHẠY ỨNG DỤNG ====================
 window.addEventListener("DOMContentLoaded", () => {
+  setupMailboxOnlyMode();
   updateCountdownUI();
   setInterval(updateCountdownUI, 1000);
 
