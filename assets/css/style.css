@@ -34,6 +34,14 @@ body h2.font-bold,
   letter-spacing: -0.01em;
 }
 
+/* Giữ cố định chiều cao hộp đếm ngược để không giật trang khi mở khoá */
+#hero-countdown-box {
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* =====================================================
    HEADER HỒNG ĐẬM CHỦ ĐẠO (#E26B93) ĐỒNG BỘ KIỂU BÊN NGÂN
 ===================================================== */
@@ -101,6 +109,17 @@ header #shi-sound-toggle[aria-pressed="true"] {
   border-color: #FFFFFF !important;
   color: #E26B93 !important;
   box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.24) !important;
+}
+
+/* Cục đếm ngược trên Header (y chang bố cục bên Ngân, đồng bộ tông hồng Shi) */
+header #header-countdown-pill {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  color: #FFFFFF !important;
+}
+
+header #header-countdown-pill span {
+  color: #FFFFFF !important;
 }
 
 /* Thanh cuộn ngang & dọc mềm mại đồng bộ tone hồng */
@@ -298,7 +317,6 @@ footer {
 
 /* =====================================================
    KÍCH CỠ FOOTER KHỚP TỪNG PIXEL VỚI BÊN NGÂN
-   (py-2.5 | text-xs sm:text-sm leading-snug | text-base leading-snug)
 ===================================================== */
 footer {
   padding-top: 0 !important;
@@ -363,4 +381,27 @@ footer p:last-child {
   #shi-emoji-mount em-emoji-picker {
     height: 350px;
   }
+}
+
+/* =====================================================
+   [TẠM ẨN] CHẾ ĐỘ CHỈ HIỆN HÒM THƯ GIỐNG BÊN NGÂN
+   >> Khi nào hoàn thành visual muốn mở lại đủ 6 tab:
+      1) Xoá (hoặc comment) khối CSS dưới đây
+      2) Đổi SHIZUKA_MAILBOX_ONLY = false ở đầu file assets/js/wishes.js
+===================================================== */
+header .nav-tab-link,
+header #mobile-menu-btn,
+#mobile-menu,
+main > section:not(#loi-nhan),
+#ho-so,
+#thanh-tich,
+#thu-vien-anh,
+#thu-vien,
+#su-kien,
+#tiktok-live {
+  display: none !important;
+}
+
+#loi-nhan {
+  display: block !important;
 }
