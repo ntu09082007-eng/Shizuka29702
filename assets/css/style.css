@@ -204,6 +204,11 @@ footer {
   z-index: 1;
 }
 
+/* Giấu gọn Footer ngay dưới mép màn hình đầu tiên trên mọi cỡ máy */
+main {
+  min-height: calc(100vh - 3.75rem);
+}
+
 .kitty-flake {
   position: absolute;
   top: -64px;
@@ -312,6 +317,15 @@ footer {
   #wish-wall-grid .sticky-note-card {
     min-height: 190px;
     padding: 1.35rem 1.25rem 1.15rem !important;
+  }
+}
+
+/* Nới rộng khung cho riêng màn hình PC lớn (1920px+), không ảnh hưởng MacBook */
+@media (min-width: 1536px) {
+  header > div,
+  main,
+  footer > div {
+    max-width: min(92vw, 102rem) !important;
   }
 }
 
